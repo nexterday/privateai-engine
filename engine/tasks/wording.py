@@ -11,6 +11,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 LISTED = re.compile(r'(?<![^\W\d_])a[).:]\s.*(?<![^\W\d_])b[).:]\s', re.IGNORECASE | re.DOTALL)
 CONTROL = re.compile(r'[\x00-\x08\x0b-\x1f\x7f-\x9f]+')
+SPACE = re.compile(r'[\s\x00-\x1f\x7f-\x9f]+')
 # What people and models write differently when they quote: spaces, quotation marks and dots.
 QUOTING = re.compile(r'[\s"\'.…«»‘’‚‛“”„‟‹›]+')
 STAGE = re.compile(r'(?<!\*)\*[^*\n]{1,200}\*(?!\*)')
@@ -30,6 +31,14 @@ def tidy(value, most):
     value = CONTROL.sub('', value.replace('\r\n', '\n').replace('\r', '\n'))
     value = re.sub(r'\n{3,}', '\n\n', re.sub(r'[ \t]+\n', '\n', value))
     return value.strip()[:most].strip()
+
+
+def line(value, most):
+    """One line of limited length. Three dots in one sign show that something was cut."""
+    if not isinstance(value, str):
+        return ''
+    value = SPACE.sub(' ', value).strip()
+    return value if len(value) <= most else value[:most - 1].rstrip() + '\u2026'
 
 
 def spoken(value, most):
@@ -66,9 +75,14 @@ def written(content, quote):
     return quote != '' and quote in content
 
 
+def words(value):
+    """Only the words of a text, in small letters."""
+    return re.sub(r'[\W_]+', ' ', value.lower()).strip()
+
+
 def said(content, quote):
     """Whether a quotation is in something that was said. Only the words count, because nobody speaks punctuation."""
-    content, quote = (re.sub(r'[\W_]+', ' ', value.lower()).strip() for value in (content, quote))
+    content, quote = words(content), words(quote)
     return quote != '' and f' {quote} ' in f' {content} '
 
 
@@ -98,9 +112,9 @@ def lists_answers(question):
     return bool(LISTED.search(question))
 
 
-def contains(words, content):
+def contains(term, content):
     """Whether whole words are in a content. Both in the form for comparisons."""
-    return words in content and bool(re.search(r'(?<![^\W_])' + re.escape(words) + r'(?![^\W_])', content))
+    return term in content and bool(re.search(r'(?<![^\W_])' + re.escape(term) + r'(?![^\W_])', content))
 
 
 def shorten(value, most):

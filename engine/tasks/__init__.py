@@ -12,12 +12,18 @@ from .check_questions import CheckQuestions
 from .demo import Demo
 from .draft_feedback import DraftFeedback
 from .draft_grading_form import DraftGradingForm
+from .find_chapters import FindChapters
+from .language import LanguageFeedback, LanguagePartner
+from .picture_scene import DescribeClip, DescribePicture, PlanDrawing
+from .plan_video import PlanVideo, TakeNotes, WriteScenes
 from .talk import CoachEntry, PlayRole
 from .write_questions import WriteQuestions
 
 MAX_ANSWER = 400000
 TASKS = {task.name: task for task in (
-    Demo(), WriteQuestions(), CheckQuestions(), DraftFeedback(), DraftGradingForm(), PlayRole(), CoachEntry(), AssessPractice())}
+    Demo(), WriteQuestions(), CheckQuestions(), DraftFeedback(), DraftGradingForm(), PlayRole(), CoachEntry(), AssessPractice(),
+    TakeNotes(), PlanVideo(), WriteScenes(), PlanDrawing(), DescribeClip(), DescribePicture(), FindChapters(), LanguagePartner(),
+    LanguageFeedback())}
 
 
 class Broken(Exception):

@@ -49,6 +49,36 @@ class Task:
         raise NotImplementedError
 
 
+class Patient(Task):
+    """Asks again once when the answer cannot be used."""
+
+    steps = 2
+    # What to say when the second answer is no better.
+    failure = 'The model gave no usable answer'
+
+    @staticmethod
+    def ask(memory):
+        """The question, made from the memory alone."""
+        raise NotImplementedError
+
+    @staticmethod
+    def read(memory, answer):
+        """The data of the result, or None when the answer cannot be used."""
+        raise NotImplementedError
+
+    def begin(self, **memory):
+        """The first question."""
+        return self.ask({**memory, 'again': False})
+
+    def resume(self, memory, answer):
+        found = self.read(memory, answer)
+        if found is not None:
+            return Result(found)
+        if not memory['again']:
+            return self.ask({**memory, 'again': True})
+        raise Refused(422, self.failure, 'model')
+
+
 def message(role, content, images=()):
     """A message for the model, with the numbers of the images it is about."""
     entry = {'role': role, 'content': content}

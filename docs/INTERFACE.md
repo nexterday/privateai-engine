@@ -269,6 +269,59 @@ starts without turns.
 
 A suggestion of `assess_practice` is no grade. A person has to decide. Tell learners that they speak with a machine, not with a person.
 
+## Tasks for planning a video
+
+A video begins with material and ends with a storyboard, which a person checks before anything is made. **Models invent facts.** Always let a
+person read what the narrator will say. `take_notes`, `plan_video`, `write_scenes` and `plan_drawing` share this input:
+
+| Input | |
+| --- | --- |
+| `request` | What the video should explain |
+| `title`, `audience`, `language` | Optional. `language` is the name of a language, otherwise that of the request is used |
+| `minutes`, `style` | 1 to 60, otherwise 3; `explainer`, `steps`, `story` or `summary` |
+
+```json
+{"input": {"request": "Why does it rain?", "audience": "First year", "minutes": 1, "style": "story", "language": "English",
+  "kind": "auto", "images": ["cloud.png"], "material": [{"label": "The water cycle", "text": "Water evaporates."}]}}
+```
+
+- **`take_notes`** shortens one part of material that is too long as a whole. It also needs `label`, `text` and `length`, the most characters of
+  the notes. The result has `text`, which is empty when nothing in the part is useful.
+- **`plan_video`** writes the outline. `material` is a list as above, short enough for the model. `kind` is `slides`, `diagram`, `hybrid` (also with
+  film clips), `broll` (clips and slides) or `auto`. `images` are the names of pictures that can be shown, and `clips` is the highest number of
+  clips. The result has `title` and `scenes`, each with `title`, `goal`, `type` (`slide`, `diagram`, `image` or `clip`) and `image`.
+- **`write_scenes`** writes the next scenes. It also needs `material`, `outline` (the scenes above), `written` (how many are done), `count` (how
+  many to write, up to 10) and `before`, what was said last. Its `scenes` have `title`, `type`, `image`, `narration`, `points` and `visual`,
+  what is drawn or filmed. There can be fewer than you asked for, but at least one. Go on until none is left.
+- **`plan_drawing`** also needs `scene`, an object with `title`, `narration` and `visual`. Its `drawing` fits the storyboard of a video, see
+  below. The model only fills in words and numbers. Nothing it writes is run as a program.
+- **`describe_clip`** needs only `scene`, and returns a description for a video model as `text`.
+- **`describe_picture`** needs one image and no input. It returns `text`. The engine never gets the picture itself.
+
+## The task find_chapters
+
+Finds chapters in a transcript and an open question for each. It reads about 8,000 characters. Send the sentences from `next` on in another task
+until none is left.
+
+```json
+{"input": {"first": 40, "before": {"title": "Clouds", "start": 655.0}, "sentences": [{"text": "Now to the rain.", "start": 800.0}]}}
+```
+
+`first` is the number of the first sentence you send, counted from 0. `before` is the last chapter found, and is left out at the beginning.
+`start` is a time in seconds. The result has `next` and `chapters`, each with `sentence`, `title` and `question`. There are at most five, at least
+30 seconds apart, and none when no new topic begins. A person should read the questions before learners see them.
+
+## Speaking a language
+
+`language_partner` and `language_feedback` need `language` (its name), `level` (`A1` to `C2`) and `role`, and take `situation`, `goals` and `turns`
+as in the tasks for practice.
+
+- **`language_partner`** says the next thing, or opens the conversation when there are no turns. `last` ends it. The result has `text`.
+- **`language_feedback`** needs turns, and `explain`, the language of the feedback, otherwise English. The result has `praise`, `next` and
+  `corrections` with `said`, `better` and `why`. Corrections of something the learner did not say are left out. The others can still be wrong.
+
+Neither gives a grade. Tell learners that they speak with a machine, not with a person.
+
 ## Videos
 
 These requests are older than version 1 and stay as they are. Without Firefox and FFmpeg, `GET /status` answers with an empty list of
