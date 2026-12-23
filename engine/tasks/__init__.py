@@ -20,6 +20,7 @@ from .from_sources import DraftReply, WriteSheet
 from .give_hints import GiveHints
 from .group_texts import GroupTexts
 from .language import LanguageFeedback, LanguagePartner
+from .overview import BriefClass, SummarizeDiscussion
 from .picture_scene import DescribeClip, DescribePicture, PlanDrawing
 from .plan_course import PlanActivities, PlanSections, ReadSyllabus
 from .plan_video import PlanVideo, TakeNotes, WriteScenes
@@ -32,7 +33,8 @@ TASKS = {task.name: task for task in (
     Demo(), WriteQuestions(), CheckQuestions(), DraftFeedback(), DraftGradingForm(), PlayRole(), CoachEntry(), AssessPractice(),
     TakeNotes(), PlanVideo(), WriteScenes(), PlanDrawing(), DescribeClip(), DescribePicture(), FindChapters(), LanguagePartner(),
     LanguageFeedback(), ReadSyllabus(), PlanSections(), PlanActivities(), DrawMap(), GroupTexts(), FindContradictions(),
-    DraftReply(), WriteSheet(), GiveHints(), TranslateTexts(), ExplainAnswer())}
+    DraftReply(), WriteSheet(), GiveHints(), TranslateTexts(), ExplainAnswer(), BriefClass(),
+    SummarizeDiscussion())}
 
 
 class Broken(Exception):

@@ -17,6 +17,8 @@
 - The task `give_hints`, which points learners to gaps in a draft. It takes out passages to copy and results.
 - The task `translate_texts`, which translates texts, keeps marks for links and formulas, and says which translations need a closer look.
 - The task `explain_answer`, which finds out whether the passages lack the answer to a question or an answer overlooked it.
+- The task `brief_class`, which says what a group may have misunderstood in a quiz, and `summarize_discussion`, which names the posts behind
+  each statement and drops statements without any.
 - The task `group_texts`, which finds texts that are alike from the vectors of a search model.
 - The video worker of Private AI for Moodle is now part of the engine. Its interface below `/videos` has not changed. The settings have new
   names that begin with `ENGINE_`, and an access key is required.

@@ -472,6 +472,52 @@ Writes a study sheet about the topics of questions a learner found difficult.
 
 Points that name no sentence are left out. The model is told not to answer the questions themselves, but only a person can make sure of it.
 
+## The task brief_class
+
+Says what a group may have misunderstood in the questions most of them got wrong, and suggests something for the next lesson. Choose the
+questions yourself, send no names, and leave out groups that are too small.
+
+| Input | |
+| --- | --- |
+| `questions` | 1 to 5 objects, the most important one first |
+| `questions[].text` | The question |
+| `questions[].count`, `questions[].of` | How many had difficulties with it, and how many tried. 0 when you do not know |
+| `questions[].right`, `questions[].wrong` | The right answer and the most frequent wrong one, can be empty. Reasons are much better with them |
+| `language` | Code of the language, empty for the language of the questions |
+
+```json
+{"entries": [{
+  "question": 1,
+  "reason": "They may think that the mean always shows a typical value.",
+  "idea": "Let the class work out the mean and the median of 20, 21, 22 and 900, and ask which one describes the group."
+}]}
+```
+
+The model does not know why something was difficult, so `reason` is a guess, and empty when the model wrote only a few words. `idea` can hold mistakes,
+also in values it works out. An entry can be missing when the model wrote nothing usable.
+
+## The task summarize_discussion
+
+Says what was written in a discussion.
+
+| Input | |
+| --- | --- |
+| `title` | Title of the discussion, can be empty |
+| `posts` | 2 to 150 objects in the order they were written. `text` is the post, `answers` the number of the post it answers or 0 |
+| `language` | Code of the language, empty for the language of the posts |
+
+```json
+{
+  "points": [{"text": "The mean suffers from very large values.", "posts": [1, 3]}],
+  "disagreements": [{"text": "One post prefers the median, another the mean.", "posts": [3, 4]}],
+  "open": [{"text": "Does this also hold for small samples?", "posts": [5]}],
+  "unsupported": []
+}
+```
+
+Only the first 1500 characters of a post are used. Statements that name no post are left out, and a disagreement needs two. The summary repeats
+what was said, also when it is wrong. `open` only has questions without a direct reply. An answer somewhere else can be missed, so link the posts.
+
 ## The task find_contradictions
 
 Finds values in texts that cannot both be true, such as two dates for one deadline. The engine finds the dates, times, durations, shares and
