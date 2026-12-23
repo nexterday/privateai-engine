@@ -554,6 +554,47 @@ are not there. The engine counts, not the model. Each list has up to 6 themes, t
 answers without a listed theme. Only the first 500 characters of an answer are used. Themes can overlap, and an answer can stand under the wrong one, so
 show the answers next to them. The task does not look for insults or emergencies.
 
+## The task read_page
+
+Copies one image of a handwritten page for the person who marks it. It has no input besides the image, gives no points and corrects nothing.
+
+```json
+{
+  "sheet": {"booklet": 12, "page": 3},
+  "lines": [{"text": "v = 2 g h", "crossed": false, "doubtful": [[4, 5]]}],
+  "second": ""
+}
+```
+
+The model reads the page twice in different ways. `doubtful` has the start and end of words the second reading has not or has differently. **Two readings
+can make the same mistake**, and a stroke through a line can be overlooked, so show the image next to the text. `second` is the second reading when the
+first one found nothing.
+
+`sheet` comes from a code in the form `012-3-7`: number of the booklet, page and check digit. It is null when the code is missing or its check digit is wrong. To
+print codes, take the digits of the number of the booklet followed by the page with two digits, for example `1203`. From the right, multiply the digits by 3, 1, 3, 1 and so on. The
+check digit is what the sum lacks to the next multiple of 10.
+
+## The task sort_pages
+
+Puts the pages of a stack together. Asks no model.
+
+| Input | |
+| --- | --- |
+| `length` | Pages of each booklet, 1 to 99 |
+| `booklets` | Numbers of the booklets that were handed out |
+| `pages` | Up to 5000 entries in the order of the scan: `booklet` and `page`, or null when the code could not be read |
+
+```json
+{
+  "pages": [{"booklet": 12, "page": 1, "state": "sure"}, {"booklet": 12, "page": 2, "state": "guess"}],
+  "missing": [{"booklet": 12, "pages": [2, 3]}],
+  "unused": [13]
+}
+```
+
+`state` is `sure`, `double` (the same page is there more than once), `guess` (from the pages before and after it) or `unknown`. A guess counts as missing
+until somebody confirms it.
+
 ## The task find_contradictions
 
 Finds values in texts that cannot both be true, such as two dates for one deadline. The engine finds the dates, times, durations, shares and

@@ -26,6 +26,8 @@ from .overview import BriefClass, SummarizeDiscussion
 from .picture_scene import DescribeClip, DescribePicture, PlanDrawing
 from .plan_course import PlanActivities, PlanSections, ReadSyllabus
 from .plan_video import PlanVideo, TakeNotes, WriteScenes
+from .read_page import ReadPage
+from .sort_pages import SortPages
 from .talk import CoachEntry, PlayRole
 from .translate import TranslateTexts
 from .write_questions import WriteQuestions
@@ -36,7 +38,7 @@ TASKS = {task.name: task for task in (
     TakeNotes(), PlanVideo(), WriteScenes(), PlanDrawing(), DescribeClip(), DescribePicture(), FindChapters(), LanguagePartner(),
     LanguageFeedback(), ReadSyllabus(), PlanSections(), PlanActivities(), DrawMap(), GroupTexts(), FindContradictions(),
     DraftReply(), WriteSheet(), GiveHints(), TranslateTexts(), ExplainAnswer(), BriefClass(),
-    SummarizeDiscussion(), WriteAltText(), FindThemes())}
+    SummarizeDiscussion(), WriteAltText(), FindThemes(), ReadPage(), SortPages())}
 
 
 class Broken(Exception):

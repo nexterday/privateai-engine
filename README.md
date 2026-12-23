@@ -32,6 +32,8 @@ Version 0.1.0 is the foundation:
 - Texts: `group_texts` finds texts that are alike, such as questions of learners, and `find_contradictions` finds rules of a course that
   contradict each other.
 - Accessibility: `write_alt_text` describes a picture for people who do not see it.
+- Exams on paper: `read_page` copies a page of handwriting and marks words two readings do not agree on, and `sort_pages` puts the pages of a stack
+  together. Neither gives points.
 - Overviews for teachers: `brief_class` says what a group may have misunderstood in a quiz, and `summarize_discussion` says what a
   discussion is about. It names the posts behind each statement. `find_themes` sorts what many people wrote, such as comments on a course.
 - Videos made from storyboards. The plugin Private AI audio and video (`local_aivideo`) uses this and the two
