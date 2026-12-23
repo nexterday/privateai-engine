@@ -1,33 +1,28 @@
-# Video worker of Private AI
+# Private AI Engine
 #
 # Copyright 2026 Nexterday (https://github.com/Nexterday)
-# Licensed under the PolyForm Noncommercial License 1.0.0, see the file LICENSE of the worker.
+# Licensed under the PolyForm Noncommercial License 1.0.0, see the file LICENSE.
 
-"""The video worker: a small HTTP server that takes storyboards and makes one video after the other.
+"""Takes storyboards and makes one video after the other. Needs Firefox and FFmpeg."""
 
-It needs only Python, Firefox and FFmpeg. See README.md for the interface and the settings.
-"""
-
-import hmac
 import json
 import logging
 import math
 import mmap
-import os
 import pathlib
 import queue
 import re
 import secrets
 import shutil
-import tempfile
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import render
-import slides
+from ..errors import Refused, where
+from . import render, slides
 
+# Version of the interface below /videos, and what it can put into a video.
 VERSION = '1.1.0'
+RENDERERS = ['slides', 'clips']
 MAX_SCENES = 60
 MAX_SECONDS = 600
 MAX_JSON = 4 * 1024 * 1024
@@ -37,17 +32,8 @@ MAX_WAITING = 50
 KEEP = 24 * 3600
 ID = re.compile(r'[A-Za-z0-9_-]{32}')
 NAME = re.compile(r'[a-z]{1,20}[0-9]{1,4}')
-FORM = re.compile(r'multipart/form-data; *boundary="?([A-Za-z0-9\'()+_,./:=?-]{1,70})"?')
 
-log = logging.getLogger('videoworker')
-
-
-class Refused(Exception):
-    """A request that cannot be served."""
-
-    def __init__(self, status, message):
-        super().__init__(message)
-        self.status = status
+log = logging.getLogger('engine.video')
 
 
 def file_type(start):
@@ -139,7 +125,7 @@ def check_scene(raw, files):
 def check_storyboard(raw, files):
     """A storyboard with only what is used."""
     if not isinstance(raw, dict) or raw.get('version') != 1:
-        raise Refused(400, 'This worker needs a storyboard of version 1')
+        raise Refused(400, 'The engine needs a storyboard of version 1')
     language = raw.get('language', '')
     return {
         'language': language if isinstance(language, str) and re.fullmatch('[a-z]{2,3}', language) else '',
@@ -276,141 +262,14 @@ class Studio:
         except render.Cancelled:
             outcome = {'status': 'failed', 'error': 'Cancelled'}
         except render.RenderError as error:
-            log.error('Video failed: %s', error)
+            log.error('Video failed: %s', error.summary)
             outcome = {'status': 'failed', 'error': str(error)[:500]}
-        except Exception:  # The next video must not suffer from this one.
-            log.exception('Video failed')
-            outcome = {'status': 'failed', 'error': 'Unexpected error, see the log of the worker'}
+        except Exception as error:  # The next video must not suffer from this one.
+            log.error('Video failed: %s', where(error))
+            outcome = {'status': 'failed', 'error': 'Unexpected error, see the log of the engine'}
         with self.lock:
             video.update(outcome, time=time.time(), storyboard=None, files=None)
             known = videoid in self.videos
         for path in folder.iterdir() if known else [folder]:
             if path != outcome.get('file'):
                 shutil.rmtree(path, ignore_errors=True) if path.is_dir() else path.unlink(missing_ok=True)
-
-
-class Handler(BaseHTTPRequestHandler):
-    """The HTTP interface."""
-
-    protocol_version = 'HTTP/1.1'
-    server_version = 'VideoWorker/' + VERSION
-    sys_version = ''
-    timeout = 60
-
-    def answer(self, data, status=200):
-        body = json.dumps(data).encode('utf-8')
-        self.send_response(status)
-        self.send_header('Content-Type', 'application/json')
-        self.send_header('Content-Length', str(len(body)))
-        if self.close_connection:
-            self.send_header('Connection', 'close')
-        self.end_headers()
-        self.wfile.write(body)
-
-    def serve(self, action):
-        # A body that was not read would be taken for the next request.
-        self.close_connection = True
-        try:
-            if self.path != '/status' or self.server.key:
-                self.authorize()
-            action()
-        except Refused as error:
-            self.answer({'error': str(error)}, error.status)
-        except (ConnectionError, TimeoutError):
-            log.info('The connection was lost')
-        except Exception:
-            log.exception('Request failed')
-            self.answer({'error': 'Unexpected error, see the log of the worker'}, 500)
-
-    def authorize(self):
-        sent = self.headers.get('Authorization', '')
-        if self.server.key and not hmac.compare_digest(sent.encode('utf-8'), b'Bearer ' + self.server.key.encode('utf-8')):
-            raise Refused(401, 'The API key is wrong')
-
-    def video_path(self, suffix=''):
-        found = re.fullmatch('/videos/(' + ID.pattern + ')' + suffix, self.path)
-        if not found:
-            raise Refused(404, 'There is nothing at this address')
-        return found.group(1)
-
-    def do_GET(self):
-        self.serve(self.get)
-
-    def do_POST(self):
-        self.serve(self.post)
-
-    def do_DELETE(self):
-        self.serve(self.delete)
-
-    def get(self):
-        if self.path == '/status':
-            self.answer({'version': VERSION, 'renderers': ['slides', 'clips']})
-        elif self.path.endswith('/file'):
-            self.send_video(self.server.studio.get(self.video_path('/file')))
-        else:
-            video = self.server.studio.get(self.video_path())
-            self.answer({key: video[key] for key in ('status', 'progress', 'error')})
-
-    def post(self):
-        if self.path != '/videos':
-            raise Refused(404, 'There is nothing at this address')
-        found = FORM.fullmatch(self.headers.get('Content-Type', ''))
-        length = self.headers.get('Content-Length', '')
-        if not found or self.headers.get('Transfer-Encoding') or not re.fullmatch('[0-9]{1,12}', length):
-            raise Refused(411, 'A form with a known length is needed')
-        left = int(length)
-        if not 0 < left <= self.server.limit:
-            raise Refused(413, 'The material is too large')
-        with tempfile.NamedTemporaryFile(dir=self.server.studio.folder) as body:
-            while left:
-                piece = self.rfile.read(min(left, 1 << 20))
-                if not piece:
-                    raise ConnectionError()
-                body.write(piece)
-                left -= len(piece)
-            body.flush()
-            videoid = self.server.studio.add(body.name, found.group(1).encode('ascii'))
-        self.answer({'id': videoid})
-
-    def delete(self):
-        self.server.studio.remove(self.video_path())
-        self.answer({})
-
-    def send_video(self, video):
-        if video['status'] != 'done':
-            raise Refused(409, 'The video is not finished')
-        with open(video['file'], 'rb') as source:
-            self.send_response(200)
-            self.send_header('Content-Type', 'video/mp4')
-            self.send_header('Content-Length', str(os.fstat(source.fileno()).st_size))
-            self.send_header('Connection', 'close')
-            self.end_headers()
-            shutil.copyfileobj(source, self.wfile, 1 << 20)
-
-    def log_message(self, format, *args):
-        log.debug(format, *args)
-
-
-def create_server(host, port, folder, key='', limit=512 * 1024 * 1024):
-    """A server that is ready to run."""
-    server = ThreadingHTTPServer((host, port), Handler)
-    server.daemon_threads = True
-    server.studio = Studio(folder)
-    server.key = key
-    server.limit = limit
-    server.studio.start()
-    return server
-
-
-def main():
-    logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
-    setting = os.environ.get
-    server = create_server(setting('VIDEOWORKER_HOST', '127.0.0.1'), int(setting('VIDEOWORKER_PORT', '8090')),
-                           setting('VIDEOWORKER_DATA', '/tmp/videoworker'), setting('VIDEOWORKER_KEY', ''),
-                           int(setting('VIDEOWORKER_MAX_MB', '512')) * 1024 * 1024)
-    log.info('Video worker %s listens on %s:%d', VERSION, *server.server_address[:2])
-    server.serve_forever()
-
-
-if __name__ == '__main__':
-    main()

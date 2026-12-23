@@ -1,11 +1,11 @@
-# Video worker of Private AI
+# Private AI Engine
 #
 # Copyright 2026 Nexterday (https://github.com/Nexterday)
-# Licensed under the PolyForm Noncommercial License 1.0.0, see the file LICENSE of the worker.
+# Licensed under the PolyForm Noncommercial License 1.0.0, see the file LICENSE.
 
-"""Tests of the video worker. Run them with: python3 -m unittest discover -s worker/tests
+"""Tests of the videos.
 
-Tests that make a real video need Firefox and FFmpeg. They are skipped when one of them is missing, unless VIDEOWORKER_FULL is set.
+Tests that make a real video need Firefox and FFmpeg. They are skipped when one of them is missing, unless ENGINE_FULL is set.
 """
 
 import http.client
@@ -14,7 +14,6 @@ import os
 import pathlib
 import shutil
 import subprocess
-import sys
 import tempfile
 import threading
 import time
@@ -22,14 +21,11 @@ import unittest
 import unittest.mock
 import wave
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from engine import server
+from engine.video import render, slides, studio
 
-import render  # noqa: E402
-import server  # noqa: E402
-import slides  # noqa: E402
-
-BROWSER = os.environ.get('VIDEOWORKER_BROWSER', 'firefox-esr')
-COMPLETE = bool(shutil.which(BROWSER) and shutil.which('ffmpeg'))
+KEY = 'a key for these tests'
+COMPLETE = not render.missing()
 PNG = bytes.fromhex('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360f8cfc0f01f0005000'
                     '1ff89993d1d0000000049454e44ae426082')
 
@@ -78,7 +74,6 @@ class Fake(render.Renderer):
 
 
 class ServerCase(unittest.TestCase):
-    key = ''
     fake = True
 
     def setUp(self):
@@ -90,15 +85,15 @@ class ServerCase(unittest.TestCase):
             render.Renderer = Fake
             self.addCleanup(setattr, render, 'Renderer', before)
         self.addCleanup(setattr, Fake, 'waits', False)
-        self.server = server.create_server('127.0.0.1', 0, folder.name, self.key, 200000)
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.server = server.create_server('127.0.0.1', 0, KEY, folder.name, 200000)
+        threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
 
     def call(self, method, path, body=None, headers=None):
         connection = http.client.HTTPConnection('127.0.0.1', self.server.server_address[1], timeout=20)
         kind = {'Content-Type': 'multipart/form-data; boundary=mark'} if body is not None else {}
-        connection.request(method, path, body, {**kind, **(headers or {})})
+        connection.request(method, path, body, {'Authorization': 'Bearer ' + KEY, **kind, **(headers or {})})
         answer = connection.getresponse()
         data = answer.read()
         connection.close()
@@ -121,7 +116,7 @@ class ServerCase(unittest.TestCase):
 
 class InterfaceTest(ServerCase):
     def test_life_of_a_video(self):
-        self.assertEqual((200, {'version': server.VERSION, 'renderers': ['slides', 'clips']}), self.call('GET', '/status'))
+        self.assertEqual((200, {'version': studio.VERSION, 'renderers': ['slides', 'clips']}), self.call('GET', '/status'))
         path = self.add(files={'sound0': b'mp3', 'image1': PNG})
         self.assertEqual({'status': 'done', 'progress': 100, 'error': ''}, self.wait(path))
         status, data = self.call('GET', path + '/file')
@@ -134,7 +129,7 @@ class InterfaceTest(ServerCase):
             self.assertEqual(404, self.call(method, address)[0])
 
     def test_failure_is_reported(self):
-        with self.assertLogs('videoworker', 'ERROR'):
+        with self.assertLogs('engine.video', 'ERROR'):
             path = self.add(storyboard(scene(title='broken')))
             self.assertEqual({'status': 'failed', 'progress': 50, 'error': 'ffmpeg failed'}, self.wait(path))
         self.assertEqual(409, self.call('GET', path + '/file')[0])
@@ -156,14 +151,14 @@ class InterfaceTest(ServerCase):
     def test_old_videos_go(self):
         path = self.add()
         self.wait(path)
-        self.server.studio.videos[path.split('/')[-1]]['time'] -= server.KEEP + 1
+        self.server.studio.videos[path.split('/')[-1]]['time'] -= studio.KEEP + 1
         self.add()
         self.assertEqual(404, self.call('GET', path)[0])
 
     def test_restart_removes_only_own_folders(self):
         (self.folder / ('a' * 32)).mkdir()
         (self.folder / 'something else').mkdir()
-        server.Studio(self.folder)
+        studio.Studio(self.folder)
         self.assertEqual(['something else'], [entry.name for entry in self.folder.iterdir()])
 
     def test_wrong_requests(self):
@@ -171,7 +166,7 @@ class InterfaceTest(ServerCase):
             (400, form(b'{"version": 1')),
             (400, form(storyboard(version=2))),
             (400, form(storyboard(scenes=[]))),
-            (400, form(storyboard(*[scene()] * (server.MAX_SCENES + 1)))),
+            (400, form(storyboard(*[scene()] * (studio.MAX_SCENES + 1)))),
             (400, form(storyboard(scene(type='script')))),
             (400, form(storyboard(scene(title=None)))),
             (400, form(storyboard(scene(duration='1')))),
@@ -201,13 +196,12 @@ class InterfaceTest(ServerCase):
 
 
 class KeyTest(ServerCase):
-    key = 'secret'
-
     def test_key(self):
-        for headers in ({}, {'Authorization': 'Bearer wrong'}, {'Authorization': 'secret'}):
+        for value in ('', 'Bearer wrong', KEY):
+            headers = {'Authorization': value}
             self.assertEqual(401, self.call('GET', '/status', headers=headers)[0])
             self.assertEqual(401, self.call('POST', '/videos', form(storyboard()), headers)[0])
-        self.assertEqual(200, self.call('GET', '/status', headers={'Authorization': 'Bearer secret'})[0])
+        self.assertEqual(200, self.call('GET', '/status')[0])
 
 
 class SlidesTest(unittest.TestCase):
@@ -216,10 +210,10 @@ class SlidesTest(unittest.TestCase):
         for kind in slides.DRAWINGS:
             raw = drawing(kind)
             raw.update(xlabel=evil, ylabel=evil, items=[{'label': evil, 'text': evil, 'value': 1}] * 3)
-            checked = server.check_scene(scene(type='diagram', title=evil, drawing=raw), {})
+            checked = studio.check_scene(scene(type='diagram', title=evil, drawing=raw), {})
             page = slides.sheet(slides.frames(checked, 'en', 'ltr'), 'en')
             self.assertNotIn('<script', page)
-        page = slides.sheet(slides.frames(server.check_scene(scene(points=[evil]), {}), 'en', 'ltr'), 'en')
+        page = slides.sheet(slides.frames(studio.check_scene(scene(points=[evil]), {}), 'en', 'ltr'), 'en')
         self.assertNotIn('<script', page)
         self.assertIn('&lt;script&gt;', page)
 
@@ -231,7 +225,7 @@ class SlidesTest(unittest.TestCase):
         self.assertIn('&lt;Made by AI&gt;', clip[0])
         for kind in slides.DRAWINGS:
             for count in (3, 7, 12):
-                checked = server.check_drawing(drawing(kind, count))
+                checked = studio.check_drawing(drawing(kind, count))
                 self.assertGreater(len(slides.frames(scene(type='diagram', drawing=checked), 'de', 'rtl')), 2, kind)
 
     def test_numbers(self):
@@ -262,7 +256,7 @@ class BrowserTest(unittest.TestCase):
                                'while [ "$1" != --screenshot ]; do shift; done\necho > "$2"\n', encoding='utf-8')
             browser.chmod(0o755)
             (folder / 'page.html').touch()
-            with unittest.mock.patch.dict(os.environ, VIDEOWORKER_BROWSER=str(browser)), \
+            with unittest.mock.patch.dict(os.environ, ENGINE_BROWSER=str(browser)), \
                     unittest.mock.patch.object(render, 'BROWSER_SECONDS', 0.5):
                 try:
                     render.Renderer(folder).photograph(folder / 'page.html', 1080)
@@ -293,7 +287,7 @@ class SoundTest(unittest.TestCase):
         self.assertEqual(int(4.2 * render.RATE), len(samples) // 2)
 
 
-@unittest.skipUnless(COMPLETE or os.environ.get('VIDEOWORKER_FULL'), 'Firefox and FFmpeg are needed')
+@unittest.skipUnless(COMPLETE or os.environ.get('ENGINE_FULL'), 'Firefox and FFmpeg are needed')
 class VideoTest(ServerCase):
     fake = False
 
@@ -316,7 +310,7 @@ class VideoTest(ServerCase):
             self.assertIn(expected, pictures.stderr)
         sound = decode('-map', '0:a', '-f', 's16le', '-ac', '1', '-ar', '1000').stdout
         self.assertAlmostEqual(seconds, len(sound) / 2000, delta=0.05)
-        keep = os.environ.get('VIDEOWORKER_KEEP')
+        keep = os.environ.get('ENGINE_KEEP')
         if keep:
             shutil.copy(video, pathlib.Path(keep) / f'{self._testMethodName}.mp4')
         return frames

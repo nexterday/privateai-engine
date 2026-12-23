@@ -1,7 +1,7 @@
-# Video worker of Private AI
+# Private AI Engine
 #
 # Copyright 2026 Nexterday (https://github.com/Nexterday)
-# Licensed under the PolyForm Noncommercial License 1.0.0, see the file LICENSE of the worker.
+# Licensed under the PolyForm Noncommercial License 1.0.0, see the file LICENSE.
 
 """Turns a checked storyboard into an MP4 file with a headless browser and FFmpeg."""
 
@@ -12,7 +12,7 @@ import signal
 import subprocess
 import wave
 
-import slides
+from . import slides
 
 FPS = 25
 RATE = 48000
@@ -44,7 +44,11 @@ user_pref("layout.css.devPixelsPerPx", "1.0");
 
 
 class RenderError(Exception):
-    """The video cannot be made. The message is meant for administrators."""
+    """The video cannot be made. The message is meant for administrators. The summary holds nothing from the output of a program."""
+
+    def __init__(self, message, summary=None):
+        super().__init__(message)
+        self.summary = summary or message
 
 
 class TooSlow(RenderError):
@@ -53,6 +57,16 @@ class TooSlow(RenderError):
 
 class Cancelled(Exception):
     """Nobody wants the video any more."""
+
+
+def browser():
+    """Name or path of the browser."""
+    return os.environ.get('ENGINE_BROWSER', 'firefox-esr')
+
+
+def missing():
+    """Programs that are needed for videos and are not installed."""
+    return [name for name in (browser(), 'ffmpeg') if not shutil.which(name)]
 
 
 class Renderer:
@@ -102,7 +116,7 @@ class Renderer:
             raise Cancelled()
         if self.process.returncode != 0:
             tail = (self.folder / 'log.txt').read_bytes()[-400:].decode('utf-8', 'replace').strip()
-            raise RenderError(f'{command[0]} failed: {tail}')
+            raise RenderError(f'{command[0]} failed: {tail}', f'{command[0]} failed')
         return output
 
     def make(self, storyboard, files):
@@ -145,7 +159,7 @@ class Renderer:
                 profile.mkdir()
                 (profile / 'user.js').write_text(PREFERENCES, encoding='utf-8')
             try:
-                self.run([os.environ.get('VIDEOWORKER_BROWSER', 'firefox-esr'), '--headless', '--no-remote', '--profile',
+                self.run([browser(), '--headless', '--no-remote', '--profile',
                           str(profile), '--screenshot', str(picture), f'--window-size={slides.WIDTH},{height}', page.as_uri()],
                          BROWSER_SECONDS)
             except TooSlow:

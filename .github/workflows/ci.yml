@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  small:
+    name: Python ${{ matrix.python }} without Firefox and FFmpeg
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.9', '3.13']
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the tests
+        run: docker run --rm --volume "$PWD:/src:ro" --workdir /src --env PYTHONDONTWRITEBYTECODE=1 python:${{ matrix.python }}-slim python -m unittest
+
+  image:
+    name: Docker image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the images
+        run: |
+          docker build --tag engine .
+          docker build --tag engine-small --build-arg VIDEO=no .
+
+      - name: Run the tests, one of them with a real video
+        run: >
+          docker run --rm --shm-size 512m --env ENGINE_FULL=1 --volume "$PWD:/src:ro" --workdir /src
+          --entrypoint python3 engine -m unittest
+
+      - name: Start the small image and ask for its status
+        run: |
+          docker run --detach --name small --publish 127.0.0.1:8090:8090 --env ENGINE_KEY=a-key-for-this-test engine-small
+          curl --silent --fail --retry 10 --retry-all-errors --retry-delay 1 \
+            --header 'Authorization: Bearer a-key-for-this-test' http://127.0.0.1:8090/v1/status | grep '"available": false'
+
+  ci-result:
+    name: ci-result
+    if: always()
+    needs: [small, image]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check all jobs
+        env:
+          SMALL: ${{ needs.small.result }}
+          IMAGE: ${{ needs.image.result }}
+        run: |
+          if [ "$SMALL" != "success" ] || [ "$IMAGE" != "success" ]; then
+            echo "CI result: small=$SMALL image=$IMAGE" >&2
+            exit 1
+          fi

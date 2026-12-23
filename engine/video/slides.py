@@ -1,7 +1,7 @@
-# Video worker of Private AI
+# Private AI Engine
 #
 # Copyright 2026 Nexterday (https://github.com/Nexterday)
-# Licensed under the PolyForm Noncommercial License 1.0.0, see the file LICENSE of the worker.
+# Licensed under the PolyForm Noncommercial License 1.0.0, see the file LICENSE.
 
 """Scenes as HTML pages. Everything on them is drawn by this file; texts from outside are only ever shown as text."""
 

@@ -1,0 +1,88 @@
+# Private AI Engine
+
+A small server for schools and universities that decides what a language model is asked and checks what it answers. It runs inside your
+own network, next to your model server. [Private AI for Moodle](https://github.com/nexterday/moodle-privateai) uses it, and other
+software can do the same through a [documented interface](docs/INTERFACE.md).
+
+- **It never talks to a model.** It gives the question to the program that called it, for example Moodle, and that program asks the model
+  and brings the answer back. So the engine needs no address and no password of your model server.
+- **It keeps nothing.** Texts are not stored and not written to the log. Only videos in progress are files, and they are removed.
+- **It needs only Python 3.9 or later.** Firefox and FFmpeg are needed for videos and for nothing else.
+
+## What it can do today
+
+Version 0.1.0 is the foundation:
+
+- One task, `demo`, which shows how the interface works. It is not meant for teaching.
+- Videos made from storyboards, for the plugin Video AI (`local_aivideo`).
+
+## Start it
+
+Choose a long access key first, for example with `openssl rand -hex 32`. The engine does not start without one.
+
+With Docker:
+
+```
+docker build -t privateai-engine .
+docker run -d --name privateai-engine --restart unless-stopped --memory 2g --shm-size 512m \
+    -p 127.0.0.1:8090:8090 -e ENGINE_KEY=your-access-key privateai-engine
+```
+
+If you do not need videos, build with `--build-arg VIDEO=no`. The image is much smaller then, and `--shm-size` is not needed.
+
+Without Docker, in the folder of this file:
+
+```
+ENGINE_KEY=your-access-key python3 -m engine
+```
+
+For videos, also install Firefox, FFmpeg and the Noto fonts.
+
+In Moodle, open **Private AI > Connections**, choose **Connect an engine**, and enter the address and the key. For videos, also add a media
+worker of the type "Video worker of Private AI" with the same address and key.
+
+## Where to run it
+
+**Run the engine in the same network as Moodle.** Moodle sends material to it *before* the privacy filter replaces names, because the
+filter works when a model is called. Whoever runs the engine could read that material. So:
+
+- Publish the port only on an address that your Moodle server can reach and nobody else needs.
+- The engine speaks plain HTTP. Put a reverse proxy with TLS in front of it when the way from Moodle to the engine is not trusted.
+- Moodle refuses an engine outside the network until an administrator confirms the risk.
+
+## Settings
+
+Settings are environment variables.
+
+| Name | Default | Meaning |
+| --- | --- | --- |
+| `ENGINE_KEY` | none, required | Access key, at least 16 characters |
+| `ENGINE_HOST` | `127.0.0.1` (`0.0.0.0` in Docker) | Address to listen on |
+| `ENGINE_PORT` | `8090` | Port |
+| `ENGINE_VIDEO` | `auto` | `auto` makes videos when Firefox and FFmpeg are there, `yes` insists on them, `no` switches videos off |
+| `ENGINE_DATA` | `privateai-engine` in the folder for temporary files (`/data` in Docker) | Folder for videos in progress |
+| `ENGINE_MAX_MB` | `512` | Largest request for a video |
+| `ENGINE_BROWSER` | `firefox-esr` | Name or path of the Firefox program |
+
+## What it keeps
+
+- **Tasks:** nothing. What a task has to remember between two steps goes back to the caller as a signed text, which is valid for one day.
+- **Videos:** one is made at a time, others wait. The caller fetches a finished video and then deletes it here. Whatever is left is removed
+  after 24 hours when the next video arrives, and everything when the engine starts.
+- **Log:** names of tasks, sizes, times and kinds of errors. No texts and no addresses of callers.
+
+## Tests
+
+```
+python3 -m unittest
+```
+
+The tests that make real videos are skipped when Firefox or FFmpeg is missing.
+
+## Licence
+
+The source is public, but this is not open source: the engine is under the [PolyForm Noncommercial License 1.0.0](LICENSE). It is free for
+education, research, public institutions and personal use. It is not licensed for commercial use. The Moodle plugins of Private AI are
+separate programs under the GNU GPL v3 or later.
+
+Use at your own risk.
