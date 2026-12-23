@@ -531,6 +531,29 @@ Says what was written in a discussion.
 Only the first 1500 characters of a post are used. Statements that name no post are left out, and a disagreement needs two. The summary repeats
 what was said, also when it is wrong. `open` only has questions without a direct reply. An answer somewhere else can be missed, so link the posts.
 
+## The task find_themes
+
+Finds the themes in what many people answered to one question, such as comments at the end of a course.
+
+| Input | |
+| --- | --- |
+| `question` | The question, can be empty |
+| `answers` | 5 to 200 texts |
+| `language` | Code of the language, empty for the language of the answers |
+
+```json
+{
+  "good": [{"topic": "Exercises", "text": "The weekly exercises helped.", "answers": [1, 4], "unsupported": []}],
+  "improve": [{"topic": "Pace", "text": "It went too fast from week 4 on.", "answers": [2, 7, 11], "unsupported": []}],
+  "rest": [3, 5, 6]
+}
+```
+
+The model reads 10 answers at a time, so 200 answers need 21 questions or a few more. It has to quote each answer, and the engine drops quotes that
+are not there. The engine counts, not the model. Each list has up to 6 themes, the most frequent ones first, and a `text` can be empty. `rest` are the
+answers without a listed theme. Only the first 500 characters of an answer are used. Themes can overlap, and an answer can stand under the wrong one, so
+show the answers next to them. The task does not look for insults or emergencies.
+
 ## The task find_contradictions
 
 Finds values in texts that cannot both be true, such as two dates for one deadline. The engine finds the dates, times, durations, shares and

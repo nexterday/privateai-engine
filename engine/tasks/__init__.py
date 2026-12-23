@@ -17,6 +17,7 @@ from .draw_map import DrawMap
 from .explain_answer import ExplainAnswer
 from .find_chapters import FindChapters
 from .find_contradictions import FindContradictions
+from .find_themes import FindThemes
 from .from_sources import DraftReply, WriteSheet
 from .give_hints import GiveHints
 from .group_texts import GroupTexts
@@ -35,7 +36,7 @@ TASKS = {task.name: task for task in (
     TakeNotes(), PlanVideo(), WriteScenes(), PlanDrawing(), DescribeClip(), DescribePicture(), FindChapters(), LanguagePartner(),
     LanguageFeedback(), ReadSyllabus(), PlanSections(), PlanActivities(), DrawMap(), GroupTexts(), FindContradictions(),
     DraftReply(), WriteSheet(), GiveHints(), TranslateTexts(), ExplainAnswer(), BriefClass(),
-    SummarizeDiscussion(), WriteAltText())}
+    SummarizeDiscussion(), WriteAltText(), FindThemes())}
 
 
 class Broken(Exception):

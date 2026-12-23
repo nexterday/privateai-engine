@@ -33,7 +33,7 @@ Version 0.1.0 is the foundation:
   contradict each other.
 - Accessibility: `write_alt_text` describes a picture for people who do not see it.
 - Overviews for teachers: `brief_class` says what a group may have misunderstood in a quiz, and `summarize_discussion` says what a
-  discussion is about. It names the posts behind each statement.
+  discussion is about. It names the posts behind each statement. `find_themes` sorts what many people wrote, such as comments on a course.
 - Videos made from storyboards. The plugin Private AI audio and video (`local_aivideo`) uses this and the two
   points about videos and speaking.
 

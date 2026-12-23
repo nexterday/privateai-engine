@@ -19,6 +19,7 @@
 - The task `explain_answer`, which finds out whether the passages lack the answer to a question or an answer overlooked it.
 - The task `brief_class`, which says what a group may have misunderstood in a quiz, and `summarize_discussion`, which names the posts behind
   each statement and drops statements without any.
+- The task `find_themes`, which finds the themes in what many people wrote and names the answers behind each one.
 - The task `write_alt_text`, which describes a picture for people who do not see it.
 - The task `group_texts`, which finds texts that are alike from the vectors of a search model.
 - The video worker of Private AI for Moodle is now part of the engine. Its interface below `/videos` has not changed. The settings have new
