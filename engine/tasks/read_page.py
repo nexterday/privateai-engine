@@ -25,7 +25,7 @@ CODE = re.compile(r'(?<!\d)(\d{1,4})\s*[-\u2013\u2212]\s*(\d{1,2})\s*[-\u2013\u2
 
 
 def check_digit(booklet, page):
-    """The last digit of the code on an answer sheet. It changes with every wrong digit and with two digits in the wrong order."""
+    """The last digit of the code on an answer sheet. It changes with every wrong digit and nearly always when two are swapped."""
     total = 0
     for i, digit in enumerate(reversed(f'{booklet}{page:02d}')):
         total += (3 if i % 2 == 0 else 1) * int(digit)

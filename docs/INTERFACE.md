@@ -570,7 +570,7 @@ The model reads the page twice in different ways. `doubtful` has the start and e
 can make the same mistake**, and a stroke through a line can be overlooked, so show the image next to the text. `second` is the second reading when the
 first one found nothing.
 
-`sheet` comes from a code in the form `012-3-7`: number of the booklet, page and check digit. It is null when the code is missing or its check digit is wrong. To
+`sheet` comes from a code in the form `012-3-4`: number of the booklet, page and check digit. It is null when the code is missing or its check digit is wrong. To
 print codes, take the digits of the number of the booklet followed by the page with two digits, for example `1203`. From the right, multiply the digits by 3, 1, 3, 1 and so on. The
 check digit is what the sum lacks to the next multiple of 10.
 
