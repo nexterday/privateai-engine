@@ -51,7 +51,7 @@ def shorten(value, most):
     if len(value) <= most:
         return value
     begin = value[:most - 3]
-    return (begin.rsplit(None, 1)[0] if re.search(r'\s', begin) else begin) + '...'
+    return (begin[:begin.rfind(' ') + 1] or begin) + '...'
 
 
 def enclose(name, content):

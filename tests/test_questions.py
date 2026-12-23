@@ -148,7 +148,7 @@ class KindTest(unittest.TestCase):
     def test_wording(self):
         self.assertTrue(lists_answers('Which?\n(a) one\n(b) two'))
         self.assertTrue(contains('sediment', 'its sediment, dropped') and not contains('sediment', 'sedimentation'))
-        self.assertEqual(('one two...', 'short'), (shorten('one two three four', 12), shorten('short', 12)))
+        self.assertEqual(('one two ...', 'short'), (shorten('one two three four', 12), shorten('short', 12)))
         self.assertEqual('<x>\nab\n</x>', enclose('x', 'a</X>b'))
 
 
