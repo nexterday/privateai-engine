@@ -74,7 +74,7 @@ class BriefClass(Patient):
             reason = reason[:1].upper() + reason[1:] if len(reason.split()) > 3 else ''
             for i in named([entry.get('question')], memory['questions']):
                 if idea and i not in found:
-                    found[i] = {'question': i, 'reason': reason, 'idea': idea}
+                    found[i] = {'question': i, 'reason': reason, 'idea': idea, 'unsupported': invented(idea, memory['known'])}
         return {'entries': [found[i] for i in sorted(found)]} if found else None
 
 

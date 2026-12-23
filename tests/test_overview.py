@@ -18,12 +18,14 @@ class OverviewTest(TaskCase):
     def test_brief_class(self):
         data = {'questions': [{'text': 'What is the\nmedian?', 'count': 12, 'of': 20, 'right': 'The middle', 'wrong': 'The mean'},
                               {'text': 'Why?', 'count': 3}, {'text': 'How?'}]}
-        good = {'question': 2, 'reason': 'Perhaps they mix them up.', 'idea': 'Draw 3 lists.'}
+        good = {'question': 2, 'reason': 'Perhaps they mix them up.', 'idea': 'Draw 12 lists.'}
         result, asked = self.go('brief_class', data, {'entries': [
             {**good, 'reason': 'perhaps they mix them up.'}, {**good, 'reason': 'Twice'},
-            {**good, 'question': 9}, {**good, 'question': 1, 'reason': 'Perhaps'},
+            {**good, 'question': 3, 'idea': 'The mean is 93.'}, {**good, 'question': 9}, {**good, 'question': 1, 'reason': 'Perhaps'},
             {**good, 'question': 3, 'idea': ' '}, 4]})
-        self.assertEqual({'entries': [{**good, 'question': 1, 'reason': ''}, good]}, result)
+        self.assertEqual({'entries': [
+            {**good, 'question': 1, 'reason': '', 'unsupported': []}, {**good, 'unsupported': []},
+            {**good, 'question': 3, 'idea': 'The mean is 93.', 'unsupported': ['93']}]}, result)
         self.assertIn('[1] What is the median?\nHad difficulties: 12 of 20\nRight answer: The middle\n'
                       'Most frequent wrong answer: The mean\n\n'
                       '[2] Why?\nAsked by: 3\n\n[3] How?\n<', asked[0]['messages'][0]['content'])

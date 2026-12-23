@@ -489,12 +489,13 @@ questions yourself, send no names, and leave out groups that are too small.
 {"entries": [{
   "question": 1,
   "reason": "They may think that the mean always shows a typical value.",
-  "idea": "Let the class work out the mean and the median of 20, 21, 22 and 900, and ask which one describes the group."
+  "idea": "Let the class work out the mean and the median of 20, 21, 22 and 900, and ask which one describes the group.",
+  "unsupported": []
 }]}
 ```
 
-The model does not know why something was difficult, so `reason` is a guess, and empty when the model wrote only a few words. `idea` can hold mistakes,
-also in values it works out. An entry can be missing when the model wrote nothing usable.
+The model does not know why something was difficult, so `reason` is a guess, and empty when the model wrote only a few words. `idea` can hold mistakes.
+`unsupported` lists its figures that are not in the questions. Models often work out values wrongly, so show them to the teacher. An entry can be missing when the model wrote nothing usable.
 
 ## The task summarize_discussion
 
