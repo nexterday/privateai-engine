@@ -5,8 +5,6 @@
 
 """Puts the scanned pages of a stack of exams together. Asks no model."""
 
-from collections import Counter
-
 from ..errors import Refused
 from .base import Result, Task, entries, number
 
@@ -33,7 +31,9 @@ class SortPages(Task):
                 if place[0] not in known or not 1 <= place[1] <= length:
                     place = None
             places.append(place)
-        times = Counter(place for place in places if place)
+        times = {}
+        for place in filter(None, places):
+            times[place] = times.get(place, 0) + 1
         guesses = self.guess(places, times, length)
         found = []
         for place, guess in zip(places, guesses):
