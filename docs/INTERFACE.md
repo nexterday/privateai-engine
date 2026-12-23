@@ -358,6 +358,33 @@ Send 1 to 300 vectors of the same length, all from the same model. Four decimals
 `groups`, such as `[[1, 3], [2]]`, with the number of each text once. **Texts in one group can still need different answers**, for example
 "Where do we meet?" and "Do I have to come?" about the same trip. Let a person look at every group.
 
+## The task give_hints
+
+Points a learner to gaps in a draft, for one criterion. It gives no points, says no level and writes no text to copy.
+
+| Input | |
+| --- | --- |
+| `draft` | The draft, up to 200 000 characters |
+| `criterion` | Name of the criterion |
+| `description` | What the criterion asks for, can be empty |
+| `goal` | What very good work looks like, can be empty |
+| `title`, `task` | The assignment, can be empty |
+
+```json
+{
+  "gaps": true,
+  "hints": [{"hint": "Check the multiplication.", "quote": "60 * 4 = 220 km"}, {"hint": "", "quote": "Rivers are old."}],
+  "left_out": 1
+}
+```
+
+There are up to three hints. `quote` is in the draft word for word, or empty. Sentences with a passage to copy, or with a result that is
+neither in the task nor in the draft, are taken out, and `left_out` counts the hints this happened to. When nothing else is left, `hint` is
+empty and only the place is named. `gaps` can be true without any hint.
+
+Do not send notes that hold the solution. **Hints are often wrong.** On five made-up criteria out of ten that a draft fulfilled, `qwen2.5:7b` still
+gave a hint, and `qwen2.5:3b` on eight. They found eight and seven of eight planted gaps. Tell learners so, and do not use `gaps` as a grade.
+
 ## The task draft_reply
 
 Drafts a reply to a question from passages you found. A person has to check it.

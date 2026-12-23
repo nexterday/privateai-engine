@@ -18,6 +18,7 @@ Version 0.1.0 is the foundation:
   give away the answer to another one. The plugin Private AI questions (`qbank_privateai`) uses both.
 - Assignments: `draft_feedback` drafts feedback for a teacher, criterion by criterion, and `draft_grading_form` drafts a rubric or marking
   guide. The plugin Private AI feedback (`assignfeedback_privateai`) uses both.
+- Drafts of learners: `give_hints` points to gaps before a work is handed in, without points and without a text to copy.
 - Practice: `play_role` plays a person in a conversation, `coach_entry` answers the entry of a logbook, and `assess_practice` suggests an
   assessment. The plugin AI simulation (`mod_aisimulator`) uses them.
 - Videos and recordings: `take_notes`, `plan_video`, `write_scenes`, `plan_drawing`, `describe_clip` and `describe_picture` plan a video
