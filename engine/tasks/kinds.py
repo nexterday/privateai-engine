@@ -57,10 +57,12 @@ class TrueFalse(Kind):
     """A statement that is true or false."""
 
     rules = (
-        'True or false: "statement" is one sentence that claims something, not a question, and that is clearly true or clearly false. '
-        'It ends with a full stop and has no words like always, never or usually. "correct" says whether it is true. "explanation" '
-        'says in one sentence why. Mix true and false statements.')
-    fields = {'statement': TEXT, 'correct': {'type': 'boolean'}, 'explanation': TEXT}
+        'True or false: decide first with "correct" whether you write a true or a false statement, and mix both. "statement" is one '
+        'sentence that claims something, not a question, and that is clearly true or clearly false. It ends with a full stop and has no '
+        'words like always, never or usually. When "correct" is true, it says what the material says. When "correct" is false, it '
+        'contradicts the material in one point. "explanation" says in one sentence what is right.')
+    # The order matters: a model that wrote the statement first often judged it wrongly afterwards.
+    fields = {'correct': {'type': 'boolean'}, 'statement': TEXT, 'explanation': TEXT}
 
     def read(self, raw):
         statement, why, correct = clean(raw.get('statement')), clean(raw.get('explanation')), raw.get('correct')
