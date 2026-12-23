@@ -19,6 +19,7 @@ Any program can use the engine over HTTP. It needs no Moodle: the requests hold 
 | 411 | `bad_request` | The length of the body is missing |
 | 413 | `too_large` | The request or the state would be too large |
 | 422 | `input` | The task cannot work with this input |
+| 422 | `model` | The model answered in the wrong form twice. Try again, or use a more capable model |
 | 500 | `internal` | An error in the engine. Its log says where |
 | 503 | `busy`, `no_video` | Too much work at the same time, or an engine without Firefox and FFmpeg |
 
@@ -29,7 +30,7 @@ Any program can use the engine over HTTP. It needs no Moodle: the requests hold 
   "name": "privateai-engine",
   "version": "0.1.0",
   "interface": 1,
-  "tasks": [{"name": "demo", "version": 1, "steps": 2, "images": 3}],
+  "tasks": [{"name": "demo", "version": 1, "steps": 2, "images": 3}, {"name": "write_questions", "version": 1, "steps": 2, "images": 0}],
   "video": {"available": true, "renderers": ["slides", "clips"]},
   "limits": {"request": 4194304, "state": 1048576}
 }
@@ -134,6 +135,67 @@ Try it, and play the model yourself:
 ```bash
 curl -s http://127.0.0.1:8090/v1/tasks/demo -H "Authorization: Bearer $ENGINE_KEY" -d '{"input": {"text": "Rain fills the reservoir."}}'
 ```
+
+## The task write_questions
+
+Writes exam questions from material. A long order is done in portions of up to four questions. Ask for portion 1, then 2 and so on, and
+store what is finished, so that nothing is lost when a server fails in the middle.
+
+```json
+{"input": {
+  "questions": [{"kind": "multichoice", "count": 5}, {"kind": "essay", "count": 1}],
+  "levels": ["remember", "apply"],
+  "sources": [{"label": "Rivers", "text": "Rivers carry sand and stones to the sea."}],
+  "topic": "sand", "language": "en", "portion": 1,
+  "before": [{"kind": "multichoice", "question": "What do rivers carry?"}]
+}}
+```
+
+| Input | |
+| --- | --- |
+| `questions` | What to write: each `kind` once, at most 100 questions altogether |
+| `levels` | One or more of `remember`, `understand`, `apply`, `analyse`, `evaluate`, `create`. They take turns |
+| `sources` | The material, at most 200,000 characters. Your model has to be able to read that much |
+| `topic`, `language` | Can be left out. Without a language code, the questions are in the language of the sources |
+| `portion` | Number of the portion |
+| `before` | Questions of earlier portions, so that none is written twice. At most 100 |
+
+The result has `questions`; `missing`, how many of this portion the model did not manage; `portion`; and `portions`, how many there are.
+Every question has `kind`, `level`, `source` (number of the source, 0 when it is not known), `question`, `explanation`, and:
+
+| Kind | Fields |
+| --- | --- |
+| `multichoice` | `answer`, the right one; `wrong`, 2 or 3 objects with `text` and `why` |
+| `truefalse` | `correct`, true or false. `question` is the statement |
+| `match` | `pairs`, 3 or 4 objects with `item` and `match` |
+| `shortanswer` | `answer`; `alternatives`, up to 5 other right answers |
+| `essay` | `points`, what a good answer contains |
+
+The engine checks the form: no answer is there twice, statements are no questions, and so on. It cannot know whether a question is right. **A
+person has to read every question before learners see it.**
+
+## The task check_questions
+
+Looks for unclear wording, bias, and questions that give away the answer to another one, and estimates the level of each question. The check
+has several parts: six questions are judged in each, and the last part compares all of them.
+
+```json
+{"input": {"part": 1, "questions": [
+  {"kind": "shortanswer", "text": "What do rivers carry?", "options": [], "right": ["sediment"], "media": false}
+]}}
+```
+
+`kind` is any short name, `options` what learners choose from, `right` the right answers, and `media` says that a picture or recording belongs to
+the question. Only `kind` and `text` are required. Send all questions with every part, at most 1,000.
+
+| Result | |
+| --- | --- |
+| `levels` | Objects with `question` and `level`. The model may leave out questions |
+| `findings` | Objects with `question`; `kind`, one of `wording`, `bias` and `leak`; `other`, for a leak the question whose answer is given away, otherwise 0; `quote`; `why`; `suggestion`. The last three can be empty |
+| `complete` | False when the exam was too long for the model to compare all questions. Right answers that are written out in another question are found in any case |
+| `part`, `parts` | Number of this part, and how many there are |
+
+Questions are numbered from 1 in your order. The findings are hints. Small models raise many false alarms.
 
 ## Videos
 

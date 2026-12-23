@@ -68,6 +68,38 @@ def text(data, name, most, least=1):
     return value
 
 
+def entries(data, name, most, least=0):
+    """A list from the input."""
+    value = data.get(name, [])
+    if not isinstance(value, list) or not least <= len(value) <= most:
+        raise Refused(422, f'The field {name} must be a list with {least} to {most} entries', 'input')
+    return value
+
+
+def objects(data, name, most, least=0):
+    """A list of objects from the input."""
+    values = entries(data, name, most, least)
+    if not all(isinstance(value, dict) for value in values):
+        raise Refused(422, f'The entries of {name} must be objects', 'input')
+    return values
+
+
+def number(data, name, most, least=0):
+    """A whole number from the input."""
+    value = data.get(name, least)
+    if isinstance(value, bool) or not isinstance(value, int) or not least <= value <= most:
+        raise Refused(422, f'The field {name} must be a number from {least} to {most}', 'input')
+    return value
+
+
+def choice(data, name, allowed):
+    """One of several words from the input."""
+    value = data.get(name)
+    if not isinstance(value, str) or value not in allowed:
+        raise Refused(422, f'The field {name} must be one of: ' + ', '.join(allowed), 'input')
+    return value
+
+
 def read_object(answer):
     """The first JSON object in the answer of a model, which may write something around it. None when there is none."""
     decoder = json.JSONDecoder()

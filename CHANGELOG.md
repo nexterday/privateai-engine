@@ -4,6 +4,7 @@
 
 - `GET /v1/status` and `POST /v1/tasks/{task}`, with a signed state, a highest number of steps for each task and an access key.
 - The task `demo`, which shows how the interface works.
+- The tasks `write_questions` and `check_questions` for exam questions.
 - The video worker of Private AI for Moodle is now part of the engine. Its interface below `/videos` has not changed. The settings have new
   names that begin with `ENGINE_`, and an access key is required.
 - The log no longer holds messages of FFmpeg or Firefox. The caller still gets them.

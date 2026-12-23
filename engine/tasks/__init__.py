@@ -7,10 +7,12 @@
 
 from ..errors import Refused
 from .base import Ask, Result
+from .check_questions import CheckQuestions
 from .demo import Demo
+from .write_questions import WriteQuestions
 
 MAX_ANSWER = 400000
-TASKS = {task.name: task for task in (Demo(),)}
+TASKS = {task.name: task for task in (Demo(), WriteQuestions(), CheckQuestions())}
 
 
 class Broken(Exception):

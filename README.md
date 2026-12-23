@@ -14,6 +14,8 @@ software can do the same through a [documented interface](docs/INTERFACE.md).
 Version 0.1.0 is the foundation:
 
 - One task, `demo`, which shows how the interface works. It is not meant for teaching.
+- Exam questions: `write_questions` writes them from material, `check_questions` looks for unclear wording, bias and questions that
+  give away the answer to another one. The plugin Private AI questions (`qbank_privateai`) uses both.
 - Videos made from storyboards, for the plugin Video AI (`local_aivideo`).
 
 ## Start it
