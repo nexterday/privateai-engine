@@ -171,8 +171,8 @@ Every question has `kind`, `level`, `source` (number of the source, 0 when it is
 | `shortanswer` | `answer`; `alternatives`, up to 5 other right answers |
 | `essay` | `points`, what a good answer contains |
 
-The engine checks the form: no answer is there twice, statements are no questions, and so on. It cannot know whether a question is right. **A
-person has to read every question before learners see it.**
+The engine checks the form: no answer is there twice, statements are no questions, and so on. It cannot know whether a question is right, and
+models do mark wrong answers as right, small ones more often. **A person has to read every question before learners see it.**
 
 ## The task check_questions
 
@@ -196,6 +196,78 @@ the question. Only `kind` and `text` are required. Send all questions with every
 | `part`, `parts` | Number of this part, and how many there are |
 
 Questions are numbered from 1 in your order. The findings are hints. Small models raise many false alarms.
+
+## The task draft_feedback
+
+Drafts feedback on the work of a learner for one criterion, or for the work as a whole. **It is a draft for a teacher. Never show it to
+learners or turn it into a grade before a person has checked it.** Models misjudge work, and small ones do so often. In many countries, the
+European Union among them, systems that assess learners are subject to special rules.
+
+```json
+{"input": {
+  "method": "rubric", "title": "Rivers", "task": "Explain how rivers shape a valley.", "notes": "Look for erosion.",
+  "work": "As Miller shows, rivers move sand and stones.",
+  "criterion": "Sources", "description": "", "levels": ["No sources", "One source", "Three fitting sources"]
+}}
+```
+
+| Input | |
+| --- | --- |
+| `method` | `rubric`, `guide` or `overall` |
+| `work` | The text of the learner, at most 200,000 characters. Leave out names |
+| `title`, `task`, `notes` | About the assignment, and what the teacher looks for. Of `task` and `notes` the first 4,000 characters are used |
+| `criterion`, `description` | What to judge. Not used with `overall` |
+| `levels` | With `rubric`: the levels, from the lowest to the highest |
+| `points` | With `guide`: the most points for this criterion |
+
+| Result | |
+| --- | --- |
+| `feedback` | Written to the learner |
+| `quote` | A passage that is really in the work, or empty |
+| `level` | With `rubric`: number of the suggested level, from 1. It is 0 when there is no suggestion |
+| `points` | With `guide`: suggested points, or `null` when there is no suggestion |
+
+## The task draft_grading_form
+
+Drafts a rubric or a marking guide from the description of an assignment. A person has to check it before anybody is graded with it.
+
+```json
+{"input": {"form": "rubric", "title": "Rivers", "task": "Explain how rivers shape a valley.", "notes": "", "criteria": 4, "levels": 3}}
+```
+
+`form` is `rubric` or `guide`, `criteria` a number up to 20, and `levels`, only for a rubric, a number from 2 to 20. The result has `missing`,
+how many criteria the model did not manage, and `criteria`. Those of a rubric have `name` and `levels`, from the weakest to the strongest.
+Those of a guide have `name`, `learners` (the description for them), `markers` (hints for those who grade) and `points`.
+
+## Tasks for practice
+
+`play_role`, `coach_entry` and `assess_practice` share this input. Everything except `role` and `turns` can be left out, and `play_role` also
+starts without turns.
+
+| Input | |
+| --- | --- |
+| `role` | Who the model is |
+| `situation`, `goals` | What the learner knows, and what they should achieve |
+| `briefing` | What the learner does not see: facts to find out, or notes of the teacher. Models can give it away, so write no secrets here |
+| `language`, `level` | Name of the language, and `A1` to `C2` for learners of it |
+| `passages` | Material, as objects with `label` and `text`. Passages with the same number as `source` are parts of the same page |
+| `turns` | What was said, as objects with `speaker` (`learner` or `partner`), `text` and `date`. At most 1,000 |
+
+```json
+{"input": {"role": "Mrs Khan, 63, a patient", "situation": "She comes to your practice.", "briefing": "She smokes.",
+  "language": "English", "level": "B1", "last": false,
+  "turns": [{"speaker": "partner", "text": "Good morning."}, {"speaker": "learner", "text": "How did it begin?"}]}}
+```
+
+- **`play_role`** says the next thing in the role, or opens the conversation when there are no turns. `last` ends the conversation. `fallback`
+  is the language to begin with when `language` is empty, otherwise English. The result has `text`, ready to be read aloud.
+- **`coach_entry`** answers the last turn, which has to be an entry of the learner. The result has `text`, with marks such as [1], and
+  `sources`: which of your passages they stand for, counted from 1.
+- **`assess_practice`** also needs `form`, `conversation` or `logbook`. With `criterion`, an object with `title`, `description` and `points`, the
+  result has `remark`, `points` (`null` when the attempt does not show enough) and `quote`, words the learner really said or empty. Without it, the
+  result is about the whole: `summary` and `next`, a next step. `complete` is false when the attempt was too long to be read as a whole.
+
+A suggestion of `assess_practice` is no grade. A person has to decide. Tell learners that they speak with a machine, not with a person.
 
 ## Videos
 

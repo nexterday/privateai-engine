@@ -92,6 +92,14 @@ def number(data, name, most, least=0):
     return value
 
 
+def amount(data, name, most):
+    """A number from the input that may have decimals."""
+    value = data.get(name)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= most:
+        raise Refused(422, f'The field {name} must be a number from 0 to {most}', 'input')
+    return value
+
+
 def choice(data, name, allowed):
     """One of several words from the input."""
     value = data.get(name)

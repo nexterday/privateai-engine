@@ -6,13 +6,18 @@
 """The tasks of the engine, and the steps that lead through each of them."""
 
 from ..errors import Refused
+from .assess_practice import AssessPractice
 from .base import Ask, Result
 from .check_questions import CheckQuestions
 from .demo import Demo
+from .draft_feedback import DraftFeedback
+from .draft_grading_form import DraftGradingForm
+from .talk import CoachEntry, PlayRole
 from .write_questions import WriteQuestions
 
 MAX_ANSWER = 400000
-TASKS = {task.name: task for task in (Demo(), WriteQuestions(), CheckQuestions())}
+TASKS = {task.name: task for task in (
+    Demo(), WriteQuestions(), CheckQuestions(), DraftFeedback(), DraftGradingForm(), PlayRole(), CoachEntry(), AssessPractice())}
 
 
 class Broken(Exception):

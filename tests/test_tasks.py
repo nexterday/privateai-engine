@@ -9,7 +9,6 @@ import http.client
 import json
 import pathlib
 import re
-import tempfile
 import threading
 import unittest
 import unittest.mock
@@ -251,7 +250,7 @@ class FilesTest(unittest.TestCase):
 
     def test_only_the_standard_library(self):
         folder = pathlib.Path(__file__).resolve().parent.parent / 'engine'
-        known = set('base64 hashlib hmac html http json logging math mmap os pathlib queue re secrets shutil signal subprocess sys '
+        known = set('base64 decimal hashlib hmac html http json logging math mmap os pathlib queue re secrets shutil signal subprocess sys '
                     'tempfile threading time traceback unicodedata wave zlib'.split())
         for path in folder.rglob('*.py'):
             for name in re.findall(r'^\s*(?:import|from) ([a-z]\w*)', path.read_text(encoding='utf-8'), re.M):

@@ -16,6 +16,10 @@ Version 0.1.0 is the foundation:
 - One task, `demo`, which shows how the interface works. It is not meant for teaching.
 - Exam questions: `write_questions` writes them from material, `check_questions` looks for unclear wording, bias and questions that
   give away the answer to another one. The plugin Private AI questions (`qbank_privateai`) uses both.
+- Assignments: `draft_feedback` drafts feedback for a teacher, criterion by criterion, and `draft_grading_form` drafts a rubric or marking
+  guide. The plugin Private AI feedback (`assignfeedback_privateai`) uses both.
+- Practice: `play_role` plays a person in a conversation, `coach_entry` answers the entry of a logbook, and `assess_practice` suggests an
+  assessment. The plugin AI simulation (`mod_aisimulator`) uses them.
 - Videos made from storyboards, for the plugin Video AI (`local_aivideo`).
 
 ## Start it

@@ -5,27 +5,15 @@
 
 """Tests of the tasks for exam questions. A made-up model answers."""
 
-import json
 import time
 import unittest
 
 from engine.errors import Refused
-from engine.tasks import TASKS, run
 from engine.tasks.kinds import KINDS
 from engine.tasks.wording import contains, enclose, lists_answers, shorten
 from engine.tasks.write_questions import divide
 
-
-class Signer:
-    """Keeps states as they are."""
-
-    @staticmethod
-    def seal(data):
-        return json.dumps(data)
-
-    @staticmethod
-    def open(sealed):
-        return json.loads(sealed)
+from .case import TaskCase
 
 
 def choice(question, **changes):
@@ -35,23 +23,7 @@ def choice(question, **changes):
             'wrong3': 'Fire', 'whywrong3': 'Water puts it out.', **changes}
 
 
-class QuestionCase(unittest.TestCase):
-    def go(self, name, data, *answers):
-        """Run a task. Returns the result and what the model was asked."""
-        asked = []
-        body = {'input': data}
-        for answer in [*answers, None]:
-            found = run(TASKS[name], body, Signer)[1]
-            if 'result' in found:
-                self.assertIsNone(answer, 'The task ended before all answers were used')
-                return found['result'], asked
-            asked.append(found['ask'])
-            answer = answer if isinstance(answer, str) else json.dumps(answer)
-            body = {'state': found['state'], 'answer': answer}
-        self.fail('The task asks for another answer')
-
-
-class WriteTest(QuestionCase):
+class WriteTest(TaskCase):
     data = {
         'questions': [{'kind': 'multichoice', 'count': 2}],
         'levels': ['remember', 'apply'],
@@ -152,7 +124,7 @@ class KindTest(unittest.TestCase):
         self.assertEqual('<x>\nab\n</x>', enclose('x', 'a</X>b'))
 
 
-class CheckTest(QuestionCase):
+class CheckTest(TaskCase):
     questions = [
         {'kind': 'shortanswer', 'text': 'What do rivers carry?', 'right': ['sediment']},
         {'kind': 'essay', 'text': 'Why does a river drop its Sediment in a delta?', 'media': True},
