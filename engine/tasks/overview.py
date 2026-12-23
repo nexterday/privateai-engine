@@ -71,7 +71,7 @@ class BriefClass(Patient):
         for entry in dicts((read_object(answer) or {}).get('entries')):
             reason, idea = line(entry.get('reason'), 600), line(entry.get('idea'), 1000)
             # A few words are no reason, and it is better to give none.
-            reason = reason if len(reason.split()) > 3 else ''
+            reason = reason[:1].upper() + reason[1:] if len(reason.split()) > 3 else ''
             for i in named([entry.get('question')], memory['questions']):
                 if idea and i not in found:
                     found[i] = {'question': i, 'reason': reason, 'idea': idea}

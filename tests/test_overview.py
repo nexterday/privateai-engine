@@ -20,7 +20,8 @@ class OverviewTest(TaskCase):
                               {'text': 'Why?', 'count': 3}, {'text': 'How?'}]}
         good = {'question': 2, 'reason': 'Perhaps they mix them up.', 'idea': 'Draw 3 lists.'}
         result, asked = self.go('brief_class', data, {'entries': [
-            good, {**good, 'reason': 'Twice'}, {**good, 'question': 9}, {**good, 'question': 1, 'reason': 'Perhaps'},
+            {**good, 'reason': 'perhaps they mix them up.'}, {**good, 'reason': 'Twice'},
+            {**good, 'question': 9}, {**good, 'question': 1, 'reason': 'Perhaps'},
             {**good, 'question': 3, 'idea': ' '}, 4]})
         self.assertEqual({'entries': [{**good, 'question': 1, 'reason': ''}, good]}, result)
         self.assertIn('[1] What is the median?\nHad difficulties: 12 of 20\nRight answer: The middle\n'
