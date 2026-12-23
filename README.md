@@ -20,11 +20,10 @@ Version 0.1.0 is the foundation:
   guide. The plugin Private AI feedback (`assignfeedback_privateai`) uses both.
 - Practice: `play_role` plays a person in a conversation, `coach_entry` answers the entry of a logbook, and `assess_practice` suggests an
   assessment. The plugin AI simulation (`mod_aisimulator`) uses them.
-- Videos and recordings: `take_notes`, `plan_video`, `write_scenes`, `plan_drawing`, `describe_clip` and `describe_picture` plan a video from
-  material, and `find_chapters` divides a transcript. The plugin AI video (`local_aivideo`) uses them.
-- Speaking: `language_partner` talks with somebody who learns a language, and `language_feedback` says what could be said better. The plugin
-  AI video uses both.
-- Videos made from storyboards, for the plugin Video AI (`local_aivideo`).
+- Videos and recordings: `take_notes`, `plan_video`, `write_scenes`, `plan_drawing`, `describe_clip` and `describe_picture` plan a video
+  from material, and `find_chapters` divides a transcript.
+- Speaking: `language_partner` talks with somebody who learns a language, and `language_feedback` says what could be said better.
+- Videos made from storyboards. The plugin Private AI audio and video (`local_aivideo`) uses this and the last two points.
 
 ## Start it
 
