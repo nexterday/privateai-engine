@@ -24,8 +24,10 @@ class ThemesTest(TaskCase):
             entry(5, ('fine', 'Course', 'neutral')),
             entry(4, ('exercises were good', 'Exercises', 'praise'), ('slides earlier', 'Slides', 'wish')),
             entry(6), entry(7, ('Too fast', 'Pace', 'wish')), entry(8), entry(9, ('', 'Slides', 'wish')), entry(12), 7]
+        names = [{'topic': i, 'name': name} for i, name in ((1, 'exercises'), (2, 'Pace'), (4, 'pace'), (9, 'No'))]
         result, asked = self.go('find_themes', {'question': 'How was it?', 'answers': self.ANSWERS}, {'answers': first}, {
-            'answers': [*first, entry(10)]}, {'answers': [entry(1, ('Too fast', 'pace', 'criticism'))]}, {'themes': []}, {
+            'answers': [*first, entry(10)]}, {'answers': [entry(1, ('Too fast', 'speed', 'criticism'))]}, {'topics': [names[0]]}, {
+            'topics': names}, {'themes': []}, {
             'themes': [{'theme': 2, 'text': 'It went too fast in 3 weeks [2].'}, {'theme': 9, 'text': 'x'},
                        {'theme': 1, 'text': 'Helpful.'}]})
         self.assertEqual({
@@ -34,12 +36,12 @@ class ThemesTest(TaskCase):
                         {'topic': 'Slides', 'text': '', 'answers': [4], 'unsupported': []}],
             'rest': [3, 5, 6, 8, 9, 10]}, result)
         prompts = [ask['messages'][0]['content'] for ask in asked]
-        self.assertEqual(5, len(prompts))
-        self.assertNotIn('known topics', prompts[0])
+        self.assertEqual(7, len(prompts))
         self.assertEqual(1, prompts[0].count('</answers>'))
-        self.assertIn('Exercises; Pace; Slides', prompts[2])
         self.assertIn('[1] Too fast\n', prompts[2])
-        self.assertIn('[2] Pace: what people are unhappy with or want changed\n- too fast\n- Too fast\n- Too fast\n[3]', prompts[3])
+        self.assertIn('[1] Exercises: "exercises helped"\n[2] Pace: "too fast"\n[3] Slides: "slides earlier"\n'
+                      '[4] Speed: "Too fast"', prompts[3])
+        self.assertIn('[2] Pace: what people are unhappy with or want changed\n- too fast\n- Too fast\n- Too fast\n[3]', prompts[5])
 
     def test_refused(self):
         nothing = {'answers': [entry(i) for i in range(1, 6)]}

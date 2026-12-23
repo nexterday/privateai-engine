@@ -549,7 +549,7 @@ Finds the themes in what many people answered to one question, such as comments 
 }
 ```
 
-The model reads 10 answers at a time, so 200 answers need 21 questions or a few more. It has to quote each answer, and the engine drops quotes that
+The model reads 10 answers at a time, so 200 answers need 22 questions or a few more. It has to quote each answer, and the engine drops quotes that
 are not there. The engine counts, not the model. Each list has up to 6 themes, the most frequent ones first, and a `text` can be empty. `rest` are the
 answers without a listed theme. Only the first 500 characters of an answer are used. Themes can overlap, and an answer can stand under the wrong one, so
 show the answers next to them. The task does not look for insults or emergencies.
