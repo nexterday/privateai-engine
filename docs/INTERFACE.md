@@ -358,6 +358,27 @@ Send 1 to 300 vectors of the same length, all from the same model. Four decimals
 `groups`, such as `[[1, 3], [2]]`, with the number of each text once. **Texts in one group can still need different answers**, for example
 "Where do we meet?" and "Do I have to come?" about the same trip. Let a person look at every group.
 
+## The task find_contradictions
+
+Finds values in texts that cannot both be true, such as two dates for one deadline. The engine finds the dates, times, durations, shares and
+numbers, the model only says what each one belongs to, and the engine compares them.
+
+```json
+{"input": {
+  "facts": [{"thing": "Field report", "meaning": "deadline", "value": "2026-06-12"}],
+  "texts": [{"name": "Welcome", "text": "The field report is due on 19 June."}]
+}}
+```
+
+`facts` are values you know for sure and can be left out, up to 300. `meaning` is one of `deadline`, `day of the event`, `beginning` (dates
+and times), `time of the event`, `share of the grade`, `how long it takes`, `attempts allowed`, `highest points`, `needed to pass`, `lost
+for being late`, `length of the text` and `people in a group`. The best form for a date is `2026-06-12`. Send up to 200 `texts` of up to
+20,000 characters each. The task asks the model once for every 16 values, 12 times at most, and `cut` is true when there were more.
+
+The result has up to 20 `contradictions` with `about`, `meaning`, `first` and `second`. A side has `value` and either `fact` or `text` with `quote`, both
+numbers counted from 1. Dates are read in English, German, French, Italian and Spanish. **It misses contradictions and sees some where there are
+none,** more so with small models, so show its findings as hints.
+
 ## Videos
 
 These requests are older than version 1 and stay as they are. Without Firefox and FFmpeg, `GET /status` answers with an empty list of
