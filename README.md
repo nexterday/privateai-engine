@@ -27,7 +27,8 @@ Version 0.1.0 is the foundation:
 - Courses: `read_syllabus`, `plan_sections` and `plan_activities` turn a syllabus into a plan, and `draw_map` finds the links of a concept
   map. The plugin Private AI (`local_privateai`) uses them.
 - Translation: `translate_texts` translates texts and flags those where a link, formula, figure or term got lost.
-- From passages: `draft_reply` drafts a reply to the question of a learner, and `write_sheet` a study sheet about difficult topics.
+- From passages: `draft_reply` drafts a reply to the question of a learner, `write_sheet` a study sheet about difficult
+  topics, and `explain_answer` finds out whether a weak answer lacked material or overlooked it.
 - Texts: `group_texts` finds texts that are alike, such as questions of learners, and `find_contradictions` finds rules of a course that
   contradict each other.
 - Videos made from storyboards. The plugin Private AI audio and video (`local_aivideo`) uses this and the two

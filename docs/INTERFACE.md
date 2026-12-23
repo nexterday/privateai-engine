@@ -433,6 +433,24 @@ Drafts a reply to a question from passages you found. A person has to check it.
 `reply` says what is missing. `exercise` is true when the question asks for the solution of an exercise. The reply can give it away. `unsupported` lists figures of the reply that are neither in the question nor in the passages. Show them
 to the person who checks the draft. An empty list does not mean that the reply is right.
 
+## The task explain_answer
+
+Finds out why an answer was weak. Send the passages the answer was made from.
+
+| Input | |
+| --- | --- |
+| `question` | The question, up to 12 000 characters |
+| `answer` | The answer, up to 12 000 characters. Empty when there was none |
+| `passages` | 0 to 12 objects with `name` and `text` |
+
+```json
+{"cause": "overlooked", "evidence": [{"source": 1, "text": "The report has 1500 words."}]}
+```
+
+`cause` is `missing` when no sentence of the passages answers the question, `overlooked` when some do and the answer does not say the same,
+and `none` when it does. `evidence` has these sentences, word for word, with the number of the passage. The model first looks for them without
+seeing the answer. Small models misjudge some answers, so show the sentences to the person who decides.
+
 ## The task write_sheet
 
 Writes a study sheet about the topics of questions a learner found difficult.

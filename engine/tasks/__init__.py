@@ -13,6 +13,7 @@ from .demo import Demo
 from .draft_feedback import DraftFeedback
 from .draft_grading_form import DraftGradingForm
 from .draw_map import DrawMap
+from .explain_answer import ExplainAnswer
 from .find_chapters import FindChapters
 from .find_contradictions import FindContradictions
 from .from_sources import DraftReply, WriteSheet
@@ -31,7 +32,7 @@ TASKS = {task.name: task for task in (
     Demo(), WriteQuestions(), CheckQuestions(), DraftFeedback(), DraftGradingForm(), PlayRole(), CoachEntry(), AssessPractice(),
     TakeNotes(), PlanVideo(), WriteScenes(), PlanDrawing(), DescribeClip(), DescribePicture(), FindChapters(), LanguagePartner(),
     LanguageFeedback(), ReadSyllabus(), PlanSections(), PlanActivities(), DrawMap(), GroupTexts(), FindContradictions(),
-    DraftReply(), WriteSheet(), GiveHints(), TranslateTexts())}
+    DraftReply(), WriteSheet(), GiveHints(), TranslateTexts(), ExplainAnswer())}
 
 
 class Broken(Exception):
