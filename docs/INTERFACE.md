@@ -322,6 +322,30 @@ as in the tasks for practice.
 
 Neither gives a grade. Tell learners that they speak with a machine, not with a person.
 
+## Tasks for planning a course
+
+They lead from a syllabus to a plan that a teacher checks and changes. **Nothing here should reach learners unread.**
+
+1. **`read_syllabus`** needs `text`, up to 500,000 characters, and `part`, counted from 1. A short syllabus comes back unchanged and without a
+   question to the model. Of a long one, each part becomes notes. The result has `text`, `parts` and `cut`, which is true when the end was too
+   long to be read. Run it once for each part and join the texts with an empty line.
+2. **`plan_sections`** needs `syllabus`, the text from step 1, and takes `wishes` of the teacher and `most`, up to 20. Its `sections` have `title`
+   and `summary`.
+3. **`plan_activities`** plans one section. It needs `syllabus`, `sections`, `section` (its place in the list, counted from 0) and `kinds`, those
+   of `page`, `lesson`, `assignment`, `quiz`, `forum` and `flashcards` you can create. `wishes` and `most`, up to 6, can be left out. Its `activities`
+   have `kind`, `title`, `description` and `points`. The list is empty when the model gave no usable answer twice.
+
+## The task draw_map
+
+Finds the links of a concept map. Drawing it is up to you.
+
+```json
+{"input": {"material": "The sun warms the sea.", "language": "en", "level": "simple", "focus": "weather"}}
+```
+
+Only `material` is required. `language` is a code, and without it the language of the material is used. The result has up to 18 `links` with
+`from`, `label` and `to`. The same idea is always spelled the same, and two ideas are joined only once.
+
 ## Videos
 
 These requests are older than version 1 and stay as they are. Without Firefox and FFmpeg, `GET /status` answers with an empty list of

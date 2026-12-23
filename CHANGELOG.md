@@ -10,6 +10,7 @@
   conversations and logbooks.
 - The tasks `take_notes`, `plan_video`, `write_scenes`, `plan_drawing`, `describe_clip` and `describe_picture` for videos, `find_chapters` for
   transcripts, and `language_partner` and `language_feedback` for speaking practice.
+- The tasks `read_syllabus`, `plan_sections` and `plan_activities` for planning a course, and `draw_map` for concept maps.
 - The video worker of Private AI for Moodle is now part of the engine. Its interface below `/videos` has not changed. The settings have new
   names that begin with `ENGINE_`, and an access key is required.
 - The log no longer holds messages of FFmpeg or Firefox. The caller still gets them.
