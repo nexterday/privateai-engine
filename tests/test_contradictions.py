@@ -34,6 +34,8 @@ class ValuesTest(unittest.TestCase):
             self.assertEqual([(kind, written, worth)], find(f'It is {written} here'), written)
         self.assertEqual([], find('The report is due soon. We set the date in May. Il mare. Die Sonde.'))
         self.assertEqual([], find('45/99/'))
+        self.assertEqual([], find('Quiz 1, week 3 and Kapitel 4'))
+        self.assertEqual(['two'], [value[1] for value in find('Take quiz two')])
 
     def test_differ(self):
         one, other = (find(text)[0][2] for text in ('12 June', '12.06.2026'))
@@ -75,7 +77,7 @@ class FindContradictionsTest(TaskCase):
             self.go('find_contradictions', {'texts': texts}, 'no')
 
     def test_many_values(self):
-        texts = [{'name': 'A', 'text': '\n'.join(f'Read page {i}.' for i in range(1, 401))}]
+        texts = [{'name': 'A', 'text': '\n'.join(f'Write {i} words.' for i in range(1, 401))}]
         result, asked = self.go('find_contradictions', {'texts': texts}, *[{}] * 12)
         self.assertEqual((12, True, 192), (len(asked), result['cut'], result['values']))
 

@@ -26,6 +26,13 @@ UNITS = (
     (60, r'hours?|hrs?|stunden?|std|heures?|or[ae]|horas?'), (1, r'minutes?|minuten?|mins?|minut[io]s?'),
     (1440, r'days?|tage?n?|jours?|giorn[io]|d[ií]as?'), (10080, r'weeks?|wochen?|semaines?|settiman[ae]|semanas?'),
 )
+# A number after one of these is a name and no value, such as "quiz 1" or "week 3".
+LABELS = re.compile(r'(?:^|[^\W\d_]*(?<![^\W\d_]))(?:' + '|'.join((
+    'quiz|test|exam|week|chapter|section|part|unit|lesson|lecture|exercise|sheet|task|question|group|figure|table|page|version|step|topic|module',
+    'assignment|assign|book|room|level|course|day|woche|kapitel|abschnitt|teil|lektion|vorlesung|übung|aufgabe|frage|gruppe|abbildung|tabelle',
+    'seite|raum|zimmer|thema|modul|prüfung|semaine|chapitre|partie|leçon|cours|exercice|devoir|groupe|figure|salle|étape|settimana|capitolo|parte',
+    'lezione|esercizio|compito|gruppo|aula|semana|capítulo|lección|ejercicio|tarea|grupo',
+)) + r')\s+(?:n[or]\.\s*)?$', re.I)
 SPAN = re.compile('|'.join((
     r'(?P<iso>\b\d{4}-\d{2}-\d{2}\b)',
     rf'(?P<named>\b{DAY}\s*(?:de\s+)?{NAMES}(?:\s+(?:de\s+)?\d{{4}}\b)?|\b{NAMES}\s+{DAY}(?!\d|[:.]\d)(?:,?\s+\d{{4}}\b)?)',
@@ -93,7 +100,7 @@ def find(sentence):
             found.append(('share', written, decimal(re.match(r'[\d.,]+', value)[0])))
         elif kind == 'duration':
             found.append(('duration', written, duration(value)))
-        else:
+        elif value in WORDS or not LABELS.search(sentence[:match.start()]):
             found.append(('count', written, float(WORDS[value]) if value in WORDS else decimal(value)))
     return found
 
