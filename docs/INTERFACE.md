@@ -298,6 +298,18 @@ person read what the narrator will say. `take_notes`, `plan_video`, `write_scene
 - **`describe_clip`** needs only `scene`, and returns a description for a video model as `text`.
 - **`describe_picture`** needs one image and no input. It returns `text`. The engine never gets the picture itself.
 
+## The task write_alt_text
+
+Describes a picture for people who do not see it. It needs one image. `around` is the text around the picture, up to 2,000 characters, and can be left
+out. `language` works as in the other tasks.
+
+```json
+{"input": {"around": "Compare the seasons. When does it rain most?", "language": "en"}, "images": 1}
+```
+
+The result has `text` with at most 250 characters. A model can misread numbers and miss what matters, so let a person check it. The engine never gets
+the picture itself.
+
 ## The task find_chapters
 
 Finds chapters in a transcript and an open question for each. It reads about 8,000 characters. Send the sentences from `next` on in another task

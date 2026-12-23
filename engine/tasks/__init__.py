@@ -6,6 +6,7 @@
 """The tasks of the engine, and the steps that lead through each of them."""
 
 from ..errors import Refused
+from .alt_text import WriteAltText
 from .assess_practice import AssessPractice
 from .base import Ask, Result
 from .check_questions import CheckQuestions
@@ -34,7 +35,7 @@ TASKS = {task.name: task for task in (
     TakeNotes(), PlanVideo(), WriteScenes(), PlanDrawing(), DescribeClip(), DescribePicture(), FindChapters(), LanguagePartner(),
     LanguageFeedback(), ReadSyllabus(), PlanSections(), PlanActivities(), DrawMap(), GroupTexts(), FindContradictions(),
     DraftReply(), WriteSheet(), GiveHints(), TranslateTexts(), ExplainAnswer(), BriefClass(),
-    SummarizeDiscussion())}
+    SummarizeDiscussion(), WriteAltText())}
 
 
 class Broken(Exception):
