@@ -39,7 +39,7 @@ ENGINE_KEY=your-access-key python3 -m engine
 For videos, also install Firefox, FFmpeg and the Noto fonts.
 
 In Moodle, open **Private AI > Connections**, choose **Connect an engine**, and enter the address and the key. For videos, also add a media
-worker of the type "Video worker of Private AI" with the same address and key.
+worker of the type "Video worker (part of the Private AI Engine)" with the same address and key.
 
 ## Where to run it
 
