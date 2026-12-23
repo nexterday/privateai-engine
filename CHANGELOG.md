@@ -11,6 +11,7 @@
 - The tasks `take_notes`, `plan_video`, `write_scenes`, `plan_drawing`, `describe_clip` and `describe_picture` for videos, `find_chapters` for
   transcripts, and `language_partner` and `language_feedback` for speaking practice.
 - The tasks `read_syllabus`, `plan_sections` and `plan_activities` for planning a course, and `draw_map` for concept maps.
+- The task `group_texts`, which finds texts that are alike from the vectors of a search model.
 - The video worker of Private AI for Moodle is now part of the engine. Its interface below `/videos` has not changed. The settings have new
   names that begin with `ENGINE_`, and an access key is required.
 - At most 128 connections are open at the same time, so callers without a key cannot use up the memory.

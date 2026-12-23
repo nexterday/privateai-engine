@@ -346,6 +346,18 @@ Finds the links of a concept map. Drawing it is up to you.
 Only `material` is required. `language` is a code, and without it the language of the material is used. The result has up to 18 `links` with
 `from`, `label` and `to`. The same idea is always spelled the same, and two ideas are joined only once.
 
+## The task group_texts
+
+Puts texts together that mean much the same, from the vectors a search model made of them. It asks no model.
+
+```json
+{"input": {"vectors": [[0.12, -0.4], [0.9, 0.1], [0.13, -0.38]]}}
+```
+
+Send 1 to 300 vectors of the same length, all from the same model. Four decimals are enough and keep the request small. The result has
+`groups`, such as `[[1, 3], [2]]`, with the number of each text once. **Texts in one group can still need different answers**, for example
+"Where do we meet?" and "Do I have to come?" about the same trip. Let a person look at every group.
+
 ## Videos
 
 These requests are older than version 1 and stay as they are. Without Firefox and FFmpeg, `GET /status` answers with an empty list of
