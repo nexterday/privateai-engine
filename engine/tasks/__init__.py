@@ -15,6 +15,7 @@ from .draft_grading_form import DraftGradingForm
 from .draw_map import DrawMap
 from .find_chapters import FindChapters
 from .find_contradictions import FindContradictions
+from .from_sources import DraftReply, WriteSheet
 from .group_texts import GroupTexts
 from .language import LanguageFeedback, LanguagePartner
 from .picture_scene import DescribeClip, DescribePicture, PlanDrawing
@@ -27,7 +28,8 @@ MAX_ANSWER = 400000
 TASKS = {task.name: task for task in (
     Demo(), WriteQuestions(), CheckQuestions(), DraftFeedback(), DraftGradingForm(), PlayRole(), CoachEntry(), AssessPractice(),
     TakeNotes(), PlanVideo(), WriteScenes(), PlanDrawing(), DescribeClip(), DescribePicture(), FindChapters(), LanguagePartner(),
-    LanguageFeedback(), ReadSyllabus(), PlanSections(), PlanActivities(), DrawMap(), GroupTexts(), FindContradictions())}
+    LanguageFeedback(), ReadSyllabus(), PlanSections(), PlanActivities(), DrawMap(), GroupTexts(), FindContradictions(),
+    DraftReply(), WriteSheet())}
 
 
 class Broken(Exception):

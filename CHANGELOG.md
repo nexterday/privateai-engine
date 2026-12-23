@@ -12,6 +12,8 @@
   transcripts, and `language_partner` and `language_feedback` for speaking practice.
 - The tasks `read_syllabus`, `plan_sections` and `plan_activities` for planning a course, and `draw_map` for concept maps.
 - The task `find_contradictions`, which finds different dates, times, shares and numbers for the same thing in the texts of a course.
+- The tasks `draft_reply` and `write_sheet`, which write a reply to a question and a study sheet from passages. They name figures that are
+  not in the passages.
 - The task `group_texts`, which finds texts that are alike from the vectors of a search model.
 - The video worker of Private AI for Moodle is now part of the engine. Its interface below `/videos` has not changed. The settings have new
   names that begin with `ENGINE_`, and an access key is required.

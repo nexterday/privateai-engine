@@ -44,6 +44,9 @@ SPAN = re.compile('|'.join((
     r'(?P<count>\b\d+(?:[.,]\d+)?\b|\b(?:' + '|'.join(sorted(WORDS, key=len, reverse=True)) + r')\b)',
 )), re.I)
 
+# A point after a number ends a sentence unless a month follows, as in "12. Juni".
+END = re.compile(rf'(?<=[.!?…])(?:(?<!\d\.)|(?!\s+(?i:{NAMES})))\s+(?=[^\W\d_a-zß-ÿ]|[¿¡"„«])|\n+')
+
 
 def decimal(number):
     """A number with a point or a comma."""

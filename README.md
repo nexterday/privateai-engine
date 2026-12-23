@@ -25,6 +25,7 @@ Version 0.1.0 is the foundation:
 - Speaking: `language_partner` talks with somebody who learns a language, and `language_feedback` says what could be said better.
 - Courses: `read_syllabus`, `plan_sections` and `plan_activities` turn a syllabus into a plan, and `draw_map` finds the links of a concept
   map. The plugin Private AI (`local_privateai`) uses them.
+- From passages: `draft_reply` drafts a reply to the question of a learner, and `write_sheet` a study sheet about difficult topics.
 - Texts: `group_texts` finds texts that are alike, such as questions of learners, and `find_contradictions` finds rules of a course that
   contradict each other.
 - Videos made from storyboards. The plugin Private AI audio and video (`local_aivideo`) uses this and the two

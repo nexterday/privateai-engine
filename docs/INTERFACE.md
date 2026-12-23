@@ -358,6 +358,51 @@ Send 1 to 300 vectors of the same length, all from the same model. Four decimals
 `groups`, such as `[[1, 3], [2]]`, with the number of each text once. **Texts in one group can still need different answers**, for example
 "Where do we meet?" and "Do I have to come?" about the same trip. Let a person look at every group.
 
+## The task draft_reply
+
+Drafts a reply to a question from passages you found. A person has to check it.
+
+| Input | |
+| --- | --- |
+| `question` | The question, up to 12 000 characters |
+| `passages` | 1 to 12 objects with `name` and `text`, the best ones first |
+| `language` | Code of the language, empty for the language of the question |
+
+```json
+{
+  "answered": true,
+  "exercise": false,
+  "reply": "Hand it in as a PDF.",
+  "evidence": [{"source": 1, "text": "Hand in the report as a PDF."}],
+  "unsupported": []
+}
+```
+
+`evidence` has the sentences the reply rests on, word for word, with the number of the passage. `answered` is false when there are none. Then
+`reply` says what is missing. `exercise` is true when the question asks for the solution of an exercise. The reply can give it away. `unsupported` lists figures of the reply that are neither in the question nor in the passages. Show them
+to the person who checks the draft. An empty list does not mean that the reply is right.
+
+## The task write_sheet
+
+Writes a study sheet about the topics of questions a learner found difficult.
+
+| Input | |
+| --- | --- |
+| `topics` | 1 to 20 questions |
+| `passages`, `language` | As for `draft_reply`. An empty language means the language of the passages |
+| `level` | Reading level, can be empty |
+
+```json
+{
+  "points": [{"text": "The median is the middle value.", "evidence": {"source": 1, "text": "The median is the middle value of an ordered list."}}],
+  "terms": [{"term": "Median", "meaning": "The middle value of an ordered list"}],
+  "practice": ["When is the median better than the mean?"],
+  "unsupported": []
+}
+```
+
+Points that name no sentence are left out. The model is told not to answer the questions themselves, but only a person can make sure of it.
+
 ## The task find_contradictions
 
 Finds values in texts that cannot both be true, such as two dates for one deadline. The engine finds the dates, times, durations, shares and
