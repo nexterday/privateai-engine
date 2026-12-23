@@ -9,7 +9,9 @@ import http.client
 import json
 import pathlib
 import re
+import socket
 import threading
+import time
 import unittest
 import unittest.mock
 
@@ -101,6 +103,24 @@ class StatusTest(TaskCase):
         for key in ('', 'short'):
             with self.assertRaises(ValueError):
                 server.create_server('127.0.0.1', 0, key)
+
+    def test_connections_have_a_limit(self):
+        self.server.connections = threading.BoundedSemaphore(1)
+        with socket.create_connection(self.server.server_address[:2], timeout=20) as silent:
+            # This one holds the only place without ever sending a key.
+            while self.server.connections.acquire(blocking=False):
+                self.server.connections.release()
+                time.sleep(0.01)
+            with self.assertRaises((ConnectionError, http.client.HTTPException)):
+                self.call('GET', '/v1/status')
+            silent.close()
+        for _ in range(200):
+            try:
+                self.assertEqual(200, self.call('GET', '/v1/status')[0])
+                return
+            except (ConnectionError, http.client.HTTPException):
+                time.sleep(0.05)
+        self.fail('The place was not given back')
 
     def test_without_video(self):
         self.assertEqual((200, []), (self.call('GET', '/status')[0], self.call('GET', '/status')[1]['renderers']))

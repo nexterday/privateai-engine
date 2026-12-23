@@ -25,6 +25,7 @@ from .video import render, studio
 MAX_REQUEST = 4 * 1024 * 1024
 MIN_KEY = 16
 BUSY = 32
+CONNECTIONS = 128
 TASK = re.compile(r'/v1/tasks/([a-z][a-z0-9_.-]{0,63})')
 FORM = re.compile(r'multipart/form-data; *boundary="?([A-Za-z0-9\'()+_,./:=?-]{1,70})"?')
 
@@ -46,6 +47,27 @@ class Server(ThreadingHTTPServer):
     """A server that writes no text of a request to the log, also when something goes wrong."""
 
     daemon_threads = True
+
+    def __init__(self, *args, **options):
+        super().__init__(*args, **options)
+        # Every connection has a thread, also one that never sends a key.
+        self.connections = threading.BoundedSemaphore(CONNECTIONS)
+
+    def process_request(self, request, client_address):
+        if not self.connections.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self.connections.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.connections.release()
 
     def handle_error(self, request, client_address):
         log.warning('A connection ended early: %s', where(sys.exc_info()[1]))

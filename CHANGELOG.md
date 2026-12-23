@@ -13,4 +13,5 @@
 - The tasks `read_syllabus`, `plan_sections` and `plan_activities` for planning a course, and `draw_map` for concept maps.
 - The video worker of Private AI for Moodle is now part of the engine. Its interface below `/videos` has not changed. The settings have new
   names that begin with `ENGINE_`, and an access key is required.
+- At most 128 connections are open at the same time, so callers without a key cannot use up the memory.
 - The log no longer holds messages of FFmpeg or Firefox. The caller still gets them.
