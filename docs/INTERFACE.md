@@ -385,6 +385,30 @@ empty and only the place is named. `gaps` can be true without any hint.
 Do not send notes that hold the solution. **Hints are often wrong.** On five made-up criteria out of ten that a draft fulfilled, `qwen2.5:7b` still
 gave a hint, and `qwen2.5:3b` on eight. They found eight and seven of eight planted gaps. Tell learners so, and do not use `gaps` as a grade.
 
+## The task translate_texts
+
+Translates texts that belong together and checks what can be checked without knowing the language.
+
+| Input | |
+| --- | --- |
+| `texts` | 1 to 20 objects with `text`, up to 6000 characters together |
+| `language` | Name of the language in English, such as `German` |
+| `about` | Where the texts come from, can be empty |
+| `notes` | Wishes, such as how to address readers, can be empty |
+| `keep` | Up to 100 terms that stay as they are |
+
+Replace everything that must stay intact with marks before you send a text, and put it back afterwards: `<1>some words</1>` for a link or bold
+words, `<2/>` for a formula, a picture or code.
+
+```json
+{"translations": [{"text": "Korallen sind <1>Tiere</1>.", "problems": []}, {"text": "Er hat 13 Arme.", "problems": ["figures"]}]}
+```
+
+There is one translation for each text, in the same order. Texts with a problem are asked for a second time. What is left is in `problems`:
+`marks` (missing, added or in an impossible order), `figures`, `terms` (a term of `keep` is gone), `length` (much shorter or longer), `mixed`
+(several alphabets), `same` (not translated) and `missing` (no translation, `text` is empty). **An empty list does not mean that the
+translation is right.** Let somebody who speaks both languages read it.
+
 ## The task draft_reply
 
 Drafts a reply to a question from passages you found. A person has to check it.

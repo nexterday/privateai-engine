@@ -15,6 +15,7 @@
 - The tasks `draft_reply` and `write_sheet`, which write a reply to a question and a study sheet from passages. They name figures that are
   not in the passages.
 - The task `give_hints`, which points learners to gaps in a draft. It takes out passages to copy and results.
+- The task `translate_texts`, which translates texts, keeps marks for links and formulas, and says which translations need a closer look.
 - The task `group_texts`, which finds texts that are alike from the vectors of a search model.
 - The video worker of Private AI for Moodle is now part of the engine. Its interface below `/videos` has not changed. The settings have new
   names that begin with `ENGINE_`, and an access key is required.

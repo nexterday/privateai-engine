@@ -23,6 +23,7 @@ from .picture_scene import DescribeClip, DescribePicture, PlanDrawing
 from .plan_course import PlanActivities, PlanSections, ReadSyllabus
 from .plan_video import PlanVideo, TakeNotes, WriteScenes
 from .talk import CoachEntry, PlayRole
+from .translate import TranslateTexts
 from .write_questions import WriteQuestions
 
 MAX_ANSWER = 400000
@@ -30,7 +31,7 @@ TASKS = {task.name: task for task in (
     Demo(), WriteQuestions(), CheckQuestions(), DraftFeedback(), DraftGradingForm(), PlayRole(), CoachEntry(), AssessPractice(),
     TakeNotes(), PlanVideo(), WriteScenes(), PlanDrawing(), DescribeClip(), DescribePicture(), FindChapters(), LanguagePartner(),
     LanguageFeedback(), ReadSyllabus(), PlanSections(), PlanActivities(), DrawMap(), GroupTexts(), FindContradictions(),
-    DraftReply(), WriteSheet(), GiveHints())}
+    DraftReply(), WriteSheet(), GiveHints(), TranslateTexts())}
 
 
 class Broken(Exception):
