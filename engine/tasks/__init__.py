@@ -18,7 +18,7 @@ from .explain_answer import ExplainAnswer
 from .find_chapters import FindChapters
 from .find_contradictions import FindContradictions
 from .find_themes import FindThemes
-from .from_sources import DraftReply, WriteSheet
+from .from_sources import DraftReply, WritePage, WriteSheet
 from .give_hints import GiveHints
 from .group_texts import GroupTexts
 from .language import LanguageFeedback, LanguagePartner
@@ -37,7 +37,7 @@ TASKS = {task.name: task for task in (
     Demo(), WriteQuestions(), CheckQuestions(), DraftFeedback(), DraftGradingForm(), PlayRole(), CoachEntry(), AssessPractice(),
     TakeNotes(), PlanVideo(), WriteScenes(), PlanDrawing(), DescribeClip(), DescribePicture(), FindChapters(), LanguagePartner(),
     LanguageFeedback(), ReadSyllabus(), PlanSections(), PlanActivities(), DrawMap(), GroupTexts(), FindContradictions(),
-    DraftReply(), WriteSheet(), GiveHints(), TranslateTexts(), ExplainAnswer(), BriefClass(),
+    DraftReply(), WriteSheet(), WritePage(), GiveHints(), TranslateTexts(), ExplainAnswer(), BriefClass(),
     SummarizeDiscussion(), WriteAltText(), FindThemes(), ReadPage(), SortPages())}
 
 

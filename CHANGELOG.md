@@ -14,6 +14,7 @@
 - The task `find_contradictions`, which finds different dates, times, shares and numbers for the same thing in the texts of a course.
 - The tasks `draft_reply` and `write_sheet`, which write a reply to a question and a study sheet from passages. They name figures that are
   not in the passages.
+- The task `write_page`, which writes the text of a page from passages and names points they do not cover.
 - The task `give_hints`, which points learners to gaps in a draft. It takes out passages to copy and results.
 - The task `translate_texts`, which translates texts, keeps marks for links and formulas, and says which translations need a closer look.
 - The task `explain_answer`, which finds out whether the passages lack the answer to a question or an answer overlooked it.

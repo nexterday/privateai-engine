@@ -46,6 +46,22 @@ class SourcesTest(TaskCase):
         self.refused('model', 'draft_reply', data, {'sentences': []}, {**good, 'reply': ' '})
         self.refused('input', 'draft_reply', {'question': 'Why?', 'passages': []})
 
+    def test_write_page(self):
+        data = {'title': 'The middle', 'points': ['Mean', 'Mode'], 'passages': PASSAGES}
+        entry = {'point': 1, 'heading': 'Start', 'sentences': [1, 99], 'text': 'A short text with 777 [1].'}
+        good = {'paragraphs': [{**entry, 'sentences': []}, {**entry, 'heading': ''}, entry, 'x']}
+        result, asked = self.go('write_page', data, good)
+        # The paragraph without a source is gone, its heading stays, and nothing is there twice.
+        self.assertEqual(1, len(result['paragraphs']))
+        paragraph = result['paragraphs'][0]
+        self.assertEqual(('Start', 'A short text with 777.', ['777']),
+                         (paragraph['heading'], paragraph['text'], paragraph['unsupported']))
+        self.assertEqual([1], [found['source'] for found in paragraph['evidence']])
+        self.assertEqual([2], result['missing'])
+        self.assertEqual([], self.go('write_page', {**data, 'points': []}, good)[0]['missing'])
+        self.refused('model', 'write_page', data, {'paragraphs': []}, {'paragraphs': [{**entry, 'sentences': [99]}]})
+        self.refused('input', 'write_page', {**data, 'title': ''})
+
     def test_write_sheet(self):
         data = {'topics': ['What is rain?'], 'passages': PASSAGES, 'level': 'simple'}
         point = {'question': 1, 'sentence': 3, 'text': 'Rain falls.'}

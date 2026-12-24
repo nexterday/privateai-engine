@@ -28,7 +28,7 @@ Version 0.1.0 is the foundation:
   map. The plugin Private AI (`local_privateai`) uses them.
 - Translation: `translate_texts` translates texts and flags those where a link, formula, figure or term got lost.
 - From passages: `draft_reply` drafts a reply to the question of a learner, `write_sheet` a study sheet about difficult
-  topics, and `explain_answer` finds out whether a weak answer lacked material or overlooked it.
+  topics, `write_page` the text of a page, and `explain_answer` finds out whether a weak answer lacked material or overlooked it.
 - Texts: `group_texts` finds texts that are alike, such as questions of learners, and `find_contradictions` finds rules of a course that
   contradict each other.
 - Accessibility: `write_alt_text` describes a picture for people who do not see it.

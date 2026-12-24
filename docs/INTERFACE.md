@@ -484,6 +484,31 @@ Writes a study sheet about the topics of questions a learner found difficult.
 
 Points that name no sentence are left out. The model is told not to answer the questions themselves, but only a person can make sure of it.
 
+## The task write_page
+
+Writes the text of a page of a course from passages. It fills no gaps from the knowledge of the model as far as this can be checked.
+
+| Input | |
+| --- | --- |
+| `title` | What the page is called |
+| `points` | Up to 20 points the page should cover, can be empty |
+| `passages`, `language`, `level` | As for `write_sheet` |
+
+```json
+{
+  "paragraphs": [{
+    "heading": "The median",
+    "text": "The median is the value in the middle of an ordered list.",
+    "evidence": [{"source": 1, "text": "The median is the middle value of an ordered list."}],
+    "unsupported": []
+  }],
+  "missing": [2]
+}
+```
+
+Paragraphs that name no sentence are left out. `unsupported` lists figures that are not in the input, and `missing` the numbers of the points no
+paragraph is about. The evidence says where the model looked, not that the paragraph is right. Show both to the person who decides.
+
 ## The task brief_class
 
 Says what a group may have misunderstood in the questions most of them got wrong, and suggests something for the next lesson. Choose the
