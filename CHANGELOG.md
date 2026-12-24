@@ -1,5 +1,14 @@
 # Changes
 
+## 0.1.1 (2026-12-24)
+
+- `write_questions` has the model answer its multiple choice and true or false questions without the key, and takes out those it answers
+  differently. The task now asks the model up to four times for a portion instead of twice, and the result says how many were `refused`.
+- `write_questions` takes out questions that hold all words of their answer, mixes true and false statements, and leaves "The material
+  states that" out of explanations for learners.
+- `find_contradictions` understands ranges and limits, and no longer reports two passages that give the same values. It also understands a
+  sentence such as "It is due on 12 June" after one that names the thing.
+
 ## 0.1.0 (2026-12-24)
 
 - `GET /v1/status` and `POST /v1/tasks/{task}`, with a signed state, a highest number of steps for each task and an access key.

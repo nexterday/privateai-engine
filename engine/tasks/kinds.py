@@ -10,7 +10,7 @@ The fields are flat and few, because small models lose their way in nested lists
 
 import re
 
-from .wording import clean, clean_list, differ, lists_answers
+from .wording import clean, clean_list, differ, lists_answers, tells
 
 TEXT = {'type': 'string'}
 TEXTS = {'type': 'array', 'items': TEXT}
@@ -49,6 +49,9 @@ class MultipleChoice(Kind):
             if text and why and differ([answer, *(entry['text'] for entry in wrong), text]):
                 wrong.append({'text': text, 'why': why})
         if not question or not answer or lists_answers(question) or len(wrong) < self.least:
+            return None
+        # "Which is heavier, sand or gravel?" names all answers and gives none away.
+        if tells(question, answer) and not any(tells(question, entry['text']) for entry in wrong):
             return None
         return {'question': question, 'answer': answer, 'explanation': clean(raw.get('why')), 'wrong': wrong}
 
@@ -107,7 +110,7 @@ class ShortAnswer(Kind):
 
     def read(self, raw):
         question, answer = clean(raw.get('question')), clean(raw.get('answer'))
-        if not question or not answer or len(answer) > self.longest:
+        if not question or not answer or len(answer) > self.longest or tells(question, answer):
             return None
         others = []
         for other in clean_list(raw.get('alternatives')):

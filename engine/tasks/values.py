@@ -108,6 +108,50 @@ def find(sentence):
     return found
 
 
+# Words between two values that make them the ends of a range, and words before a value that make it a limit.
+UNTIL = re.compile(r'\s*(?:-|\u2013|\u2014|to|bis|à|au|al|hasta|a)\s*', re.I)
+BOTH = re.compile(r'\s*(?:and|und|et|e|y)\s*', re.I)
+BETWEEN = re.compile(r'(?<![^\W\d_])(?:between|zwischen|entre|tra|fra)\s+$', re.I)
+LEAST = re.compile(r'(?<![^\W\d_])(?:at least|no less than|minimum(?: of)?|mindestens|wenigstens|au moins|almeno|al menos|como mínimo)\s+$', re.I)
+MOST = re.compile(r'(?<![^\W\d_])(?:at most|up to|no more than|maximum(?: of)?|höchstens|maximal|bis zu|au plus|au maximum|jusqu.à|al massimo|'
+                  r'fino a|como máximo|hasta)\s+$', re.I)
+
+
+def link(sentence, found):
+    """Note on the values of a sentence which ones are the ends of a range, and which are limits. Each value has "at", its place."""
+    kept = []
+    for place, value in enumerate(found):
+        before = sentence[:value['at']]
+        after = found[place + 1] if place + 1 < len(found) else None
+        between = sentence[value['at'] + len(value['value']):after['at']] if after else ''
+        if after and (UNTIL.fullmatch(between) or BETWEEN.search(before) and BOTH.fullmatch(between)):
+            if value['kind'] == 'count' and after['kind'] != 'count':
+                # The 2 of "2 to 3 hours" is no number of its own.
+                after['open'] = True
+                continue
+            if value['kind'] == after['kind']:
+                value['range'] = after['range'] = [value['worth'], after['worth']]
+        if LEAST.search(before):
+            value['limit'] = 'least'
+        elif MOST.search(before):
+            value['limit'] = 'most'
+        kept.append(value)
+    return kept
+
+
+def apart(first, second):
+    """Whether two values of the same kind cannot both be true, with ranges and limits in mind."""
+    if first.get('open') or second.get('open'):
+        return False
+    one, two = (value.get('range') or [value['worth']] for value in (first, second))
+    if first['kind'] == 'date':
+        return all(differ('date', this, that) for this in one for that in two)
+    if {first.get('limit'), second.get('limit')} == {'least', 'most'}:
+        least, most = (first, second) if first['limit'] == 'least' else (second, first)
+        return least['worth'] > most['worth']
+    return max(one) < min(two) or max(two) < min(one)
+
+
 def differ(kind, first, second):
     """Whether two values of the same kind cannot both be true."""
     if kind == 'date':
