@@ -35,7 +35,7 @@ Any program can use the engine over HTTP. It needs no Moodle: the requests hold 
   "tasks": [{"name": "demo", "version": 1, "steps": 2, "images": 3}, {"name": "write_questions", "version": 1, "steps": 2, "images": 0}],
   "video": {"available": true, "renderers": ["slides", "clips"]},
   "tuning": {"available": true, "bases": ["small-3b"], "least": 50, "most": 5000},
-  "limits": {"request": 4194304, "state": 1048576}
+  "limits": {"request": 4194304, "state": 1048576, "training": 33554432}
 }
 ```
 
@@ -658,13 +658,15 @@ The engine can train a small model with questions and answers. This needs extra 
 
 ```json
 {
+  "id": "0f3c5b7a9d1e4c6f8a2b3d5e7f901234",
   "base": "small-3b",
   "instruction": "You are a friendly tutor.",
   "pairs": [{"question": "When is the lab open?", "answer": "Every weekday from 8 to 18."}]
 }
 ```
 
-`base` is one of `tuning.bases` in the status. A question has up to 2,000 characters, an answer up to 8,000 and the instruction, which can be
+`id` can be left out. Choose 32 characters from `0` to `9` and `a` to `f` yourself to be able to send the request again when the answer got
+lost: the same id does not start a second training. `base` is one of `tuning.bases` in the status. A question has up to 2,000 characters, an answer up to 8,000 and the instruction, which can be
 left out, up to 2,000. Questions that occur twice count once.
 
 ```json

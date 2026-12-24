@@ -96,18 +96,30 @@ class Workshop:
         if not isinstance(base, str) or base not in self.models():
             raise Refused(422, 'This model is not in the folder of the engine, or cannot be trained', 'base')
         job = {**examples.prepare(data), 'base': str(self.bases / base)}
+        runid = data.get('id', secrets.token_hex(16))
+        if not isinstance(runid, str) or not ID.fullmatch(runid):
+            raise Refused(400, 'The id is wrong')
         with self.lock:
+            if runid in self.runs:
+                # The caller tries again because the answer was lost.
+                return runid
             if sum(run['status'] in ('queued', 'working') for run in self.runs.values()) >= MAX_WAITING:
                 raise Refused(503, 'Too many trainings are waiting', 'busy')
             if len(self.runs) >= MAX_KEPT:
                 raise Refused(409, 'Delete a trained model first, they need much space', 'full')
-            runid = secrets.token_hex(16)
             run = self.runs[runid] = {'status': 'queued', 'progress': 0, 'error': '', 'report': None}
         path = self.folder / runid
-        path.mkdir(mode=0o700)
-        with open(path / 'job.json', 'w', encoding='utf-8', errors='replace') as target:
-            json.dump(job, target, ensure_ascii=False)
-        self.save(runid, run)
+        try:
+            path.mkdir(mode=0o700)
+            with open(path / 'job.json', 'w', encoding='utf-8', errors='replace') as target:
+                json.dump(job, target, ensure_ascii=False)
+            self.save(runid, run)
+        except Exception:
+            # A full disk must not leave examples behind or keep a place in the queue.
+            with self.lock:
+                self.runs.pop(runid, None)
+            shutil.rmtree(path, ignore_errors=True)
+            raise
         self.waiting.put(runid)
         return runid
 

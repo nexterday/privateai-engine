@@ -24,6 +24,7 @@ from .tuning import examples, workshop
 from .video import render, studio
 
 MAX_REQUEST = 4 * 1024 * 1024
+MAX_TRAINING = 32 * 1024 * 1024
 MIN_KEY = 16
 BUSY = 32
 CONNECTIONS = 128
@@ -141,7 +142,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == '/v1/trainings':
             trainings = self.trainings()
-            self.answer({'id': trainings.add(read_json(self.body()))})
+            self.answer({'id': trainings.add(read_json(self.body(MAX_TRAINING)))})
             return
         found = TASK.fullmatch(self.path)
         if not found:
@@ -164,9 +165,9 @@ class Handler(BaseHTTPRequestHandler):
             raise Refused(413, 'The request is empty or too large', 'too_large')
         return int(length)
 
-    def body(self):
+    def body(self, most=MAX_REQUEST):
         """The whole body of a request."""
-        length = self.length(MAX_REQUEST)
+        length = self.length(most)
         raw = self.rfile.read(length)
         if len(raw) < length:
             raise ConnectionError()
@@ -183,7 +184,7 @@ class Handler(BaseHTTPRequestHandler):
             'video': {'available': bool(self.server.studio), 'renderers': studio.RENDERERS if self.server.studio else []},
             'tuning': {'available': bool(self.server.workshop), 'least': examples.LEAST, 'most': examples.MOST,
                        'bases': self.server.workshop.models() if self.server.workshop else []},
-            'limits': {'request': MAX_REQUEST, 'state': MAX_STATE},
+            'limits': {'request': MAX_REQUEST, 'state': MAX_STATE, 'training': MAX_TRAINING},
         }
 
     def do_task(self, name):

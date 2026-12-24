@@ -14,6 +14,7 @@ import tempfile
 import threading
 import time
 import unittest
+import unittest.mock
 from contextlib import redirect_stdout
 
 from engine import server as engine_server
@@ -237,6 +238,27 @@ class WorkshopTest(unittest.TestCase):
         self.assertFalse((path / 'job.json').exists())
         shop.runs = {f'{i:032x}': {'status': 'done'} for i in range(workshop.MAX_KEPT)}
         self.assertEqual('full', self.ask('POST', '/v1/trainings', {'base': 'small-1b', 'pairs': pairs(50)})[1]['code'])
+
+    def test_the_same_id_is_one_training(self):
+        shop = self.open()
+        data = {'id': 'a' * 32, 'base': 'small-1b', 'pairs': pairs(50)}
+        for _ in range(2):
+            self.assertEqual((200, {'id': 'a' * 32}), self.ask('POST', '/v1/trainings', data))
+        self.assertEqual(1, len(shop.runs))
+        for wrong in ('../x', 'A' * 32, 5, None):
+            self.assertEqual(400, self.ask('POST', '/v1/trainings', {**data, 'id': wrong})[0])
+
+    def test_a_full_disk_leaves_nothing_behind(self):
+        shop = self.open()
+        with unittest.mock.patch.object(shop, 'save', side_effect=OSError(28, 'full')):
+            self.assertEqual(500, self.ask('POST', '/v1/trainings', {'base': 'small-1b', 'pairs': pairs(50)})[0])
+        self.assertEqual({}, shop.runs)
+        self.assertEqual([], list((self.folder / 'out').iterdir()))
+
+    def test_long_examples_fit(self):
+        self.open()
+        data = {'base': 'small-1b', 'pairs': pairs(1000, 'x' * 8000)}
+        self.assertEqual(200, self.ask('POST', '/v1/trainings', data)[0])
 
     def test_settings(self):
         self.assertIsNone(engine_server.open_workshop({}.get))
