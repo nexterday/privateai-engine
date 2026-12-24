@@ -6,7 +6,7 @@
 """Tests of the drafts that are written from passages."""
 
 from engine.errors import Refused
-from engine.tasks.from_sources import invented, repeats
+from engine.tasks.from_sources import copied, invented, repeats
 from .case import TaskCase
 
 PASSAGES = [{'name': 'Report', 'text': 'Hand in the report as a PDF by 12 June 2026. It has 1500 words.'},
@@ -47,20 +47,24 @@ class SourcesTest(TaskCase):
         self.refused('input', 'draft_reply', {'question': 'Why?', 'passages': []})
 
     def test_write_page(self):
-        data = {'title': 'The middle', 'points': ['Mean', 'Mode'], 'passages': PASSAGES}
-        entry = {'point': 1, 'heading': 'Start', 'sentences': [1, 99], 'text': 'A short text with 777 [1].'}
-        good = {'paragraphs': [{**entry, 'sentences': []}, {**entry, 'heading': ''}, entry, 'x']}
-        result, asked = self.go('write_page', data, good)
-        # The paragraph without a source is gone, its heading stays, and nothing is there twice.
-        self.assertEqual(1, len(result['paragraphs']))
-        paragraph = result['paragraphs'][0]
-        self.assertEqual(('Start', 'A short text with 777.', ['777']),
-                         (paragraph['heading'], paragraph['text'], paragraph['unsupported']))
-        self.assertEqual([1], [found['source'] for found in paragraph['evidence']])
-        self.assertEqual([2], result['missing'])
-        self.assertEqual([], self.go('write_page', {**data, 'points': []}, good)[0]['missing'])
-        self.refused('model', 'write_page', data, {'paragraphs': []}, {'paragraphs': [{**entry, 'sentences': [99]}]})
+        data = {'title': 'The middle', 'points': ['Mean', 'Mode', 'Range'], 'passages': PASSAGES}
+        entry = {'heading': 'Start', 'sentences': [1, 99], 'text': 'A short text with 777 [1].'}
+        result, asked = self.go('write_page', data, {'parts': [{**entry, 'sentences': []}, entry, entry, entry]})
+        # The first part has no source, and the others say the same as the second.
+        self.assertEqual([1, 3], result['missing'])
+        self.assertEqual([{
+            'heading': 'Mode', 'text': 'A short text with 777.', 'unsupported': ['777'], 'copied': False,
+            'evidence': [{'source': 1, 'text': 'Hand in the report as a PDF by 12 June 2026.'}]}], result['parts'])
+        self.assertEqual(3, asked[0]['schema']['properties']['parts']['minItems'])
+        result = self.go('write_page', {**data, 'points': []}, {'parts': [entry, {**entry, 'text': 'Mean'}]})[0]
+        self.assertEqual(('Start', 1, []), (result['parts'][0]['heading'], len(result['parts']), result['missing']))
+        self.refused('model', 'write_page', data, {'parts': []}, {'parts': [{**entry, 'sentences': [99]}]})
         self.refused('input', 'write_page', {**data, 'title': ''})
+
+    def test_copied(self):
+        known = 'One two three four five six seven eight nine ten eleven twelve thirteen.'
+        self.assertTrue(copied('He said: two, three four five six seven eight nine ten eleven twelve thirteen!', known))
+        self.assertFalse(copied('One two three four five six seven eight nine and ten eleven twelve thirteen', known))
 
     def test_write_sheet(self):
         data = {'topics': ['What is rain?'], 'passages': PASSAGES, 'level': 'simple'}

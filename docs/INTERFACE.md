@@ -496,18 +496,20 @@ Writes the text of a page of a course from passages. It fills no gaps from the k
 
 ```json
 {
-  "paragraphs": [{
+  "parts": [{
     "heading": "The median",
     "text": "The median is the value in the middle of an ordered list.",
     "evidence": [{"source": 1, "text": "The median is the middle value of an ordered list."}],
-    "unsupported": []
+    "unsupported": [],
+    "copied": false
   }],
   "missing": [2]
 }
 ```
 
-Paragraphs that name no sentence are left out. `unsupported` lists figures that are not in the input, and `missing` the numbers of the points no
-paragraph is about. The evidence says where the model looked, not that the paragraph is right. Show both to the person who decides.
+With points there is at most one part for each of them, and `missing` has the numbers of those without one. Parts that name no sentence are left
+out. `unsupported` lists figures that are not in the input. `copied` is true when 12 words in a row are the same as in a passage, which matters
+for texts of others. The evidence says where the model looked, not that the paragraph is right. Show both to the person who decides.
 
 ## The task brief_class
 
