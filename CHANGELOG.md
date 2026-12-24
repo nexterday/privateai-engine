@@ -1,6 +1,6 @@
 # Changes
 
-## 0.1.0 (not released)
+## 0.1.0 (2026-12-24)
 
 - `GET /v1/status` and `POST /v1/tasks/{task}`, with a signed state, a highest number of steps for each task and an access key.
 - The task `demo`, which shows how the interface works.
