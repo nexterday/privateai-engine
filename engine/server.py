@@ -20,6 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import INTERFACE, VERSION, tasks
 from .errors import Refused, where
 from .state import MAX_STATE, Signer
+from .tuning import examples, workshop
 from .video import render, studio
 
 MAX_REQUEST = 4 * 1024 * 1024
@@ -126,6 +127,8 @@ class Handler(BaseHTTPRequestHandler):
             self.answer(self.status())
         elif self.path == '/status':
             self.answer({'version': studio.VERSION, 'renderers': studio.RENDERERS if self.server.studio else []})
+        elif self.path.startswith('/v1/trainings/'):
+            self.answer(self.trainings().get(self.training_id()))
         elif self.path.endswith('/file'):
             self.send_video(self.videos().get(self.video_path('/file')))
         else:
@@ -136,13 +139,20 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == '/videos':
             self.add_video()
             return
+        if self.path == '/v1/trainings':
+            trainings = self.trainings()
+            self.answer({'id': trainings.add(read_json(self.body()))})
+            return
         found = TASK.fullmatch(self.path)
         if not found:
             raise Refused(404, 'There is nothing at this address', 'address')
         self.do_task(found.group(1))
 
     def delete(self):
-        self.videos().remove(self.video_path())
+        if self.path.startswith('/v1/trainings/'):
+            self.trainings().remove(self.training_id())
+        else:
+            self.videos().remove(self.video_path())
         self.answer({})
 
     def length(self, most):
@@ -154,6 +164,14 @@ class Handler(BaseHTTPRequestHandler):
             raise Refused(413, 'The request is empty or too large', 'too_large')
         return int(length)
 
+    def body(self):
+        """The whole body of a request."""
+        length = self.length(MAX_REQUEST)
+        raw = self.rfile.read(length)
+        if len(raw) < length:
+            raise ConnectionError()
+        return raw
+
     # Status and tasks.
 
     def status(self):
@@ -163,6 +181,8 @@ class Handler(BaseHTTPRequestHandler):
             'interface': INTERFACE,
             'tasks': tasks.describe(self.server.tasks),
             'video': {'available': bool(self.server.studio), 'renderers': studio.RENDERERS if self.server.studio else []},
+            'tuning': {'available': bool(self.server.workshop), 'least': examples.LEAST, 'most': examples.MOST,
+                       'bases': self.server.workshop.models() if self.server.workshop else []},
             'limits': {'request': MAX_REQUEST, 'state': MAX_STATE},
         }
 
@@ -170,10 +190,8 @@ class Handler(BaseHTTPRequestHandler):
         task = self.server.tasks.get(name)
         if not task:
             raise Refused(404, 'This engine does not have the task', 'unknown_task')
-        begin, length = time.monotonic(), self.length(MAX_REQUEST)
-        raw = self.rfile.read(length)
-        if len(raw) < length:
-            raise ConnectionError()
+        begin, raw = time.monotonic(), self.body()
+        length = len(raw)
         if not self.server.places.acquire(blocking=False):
             raise Refused(503, 'The engine is busy, please try again', 'busy')
         try:
@@ -189,6 +207,19 @@ class Handler(BaseHTTPRequestHandler):
         sent = self.answer(data)
         log.info('Task %s step %d: %s, %d bytes in, %d bytes out, %d ms', task.name, step, 'result' if 'result' in data else 'ask',
                  length, sent, 1000 * (time.monotonic() - begin))
+
+    # Trainings.
+
+    def trainings(self):
+        if not self.server.workshop:
+            raise Refused(503, 'This engine trains no models. It needs a folder with models and some libraries for that', 'no_tuning')
+        return self.server.workshop
+
+    def training_id(self):
+        found = re.fullmatch('/v1/trainings/(' + workshop.ID.pattern + ')', self.path)
+        if not found:
+            raise Refused(404, 'There is nothing at this address', 'address')
+        return found.group(1)
 
     # Videos.
 
@@ -234,8 +265,8 @@ class Handler(BaseHTTPRequestHandler):
         """Addresses are not logged: a wrong one can hold anything."""
 
 
-def create_server(host, port, key, folder=None, limit=512 * 1024 * 1024, offered=None):
-    """A server that is ready to run. Without a folder it makes no videos."""
+def create_server(host, port, key, folder=None, limit=512 * 1024 * 1024, offered=None, shop=None):
+    """A server that is ready to run. Without a folder it makes no videos, without a workshop it trains no models."""
     if len(key) < MIN_KEY:
         raise ValueError(f'ENGINE_KEY must have at least {MIN_KEY} characters')
     server = Server((host, port), Handler)
@@ -247,6 +278,9 @@ def create_server(host, port, key, folder=None, limit=512 * 1024 * 1024, offered
     server.studio = studio.Studio(folder) if folder else None
     if server.studio:
         server.studio.start()
+    server.workshop = shop
+    if shop:
+        shop.start()
     return server
 
 
@@ -262,6 +296,22 @@ def wants_video(choice):
     return choice != 'no' and not missing
 
 
+def open_workshop(setting):
+    """The workshop for models, when a folder with models was named. Naming one without the libraries is a mistake."""
+    bases = setting('ENGINE_TUNE_MODELS')
+    if not bases:
+        return None
+    if not os.path.isdir(bases):
+        raise ValueError('ENGINE_TUNE_MODELS is no folder')
+    missing = workshop.missing()
+    if missing:
+        raise ValueError('ENGINE_TUNE_MODELS is set, but these libraries are missing: ' + ', '.join(missing))
+    output = setting('ENGINE_TUNE_OUTPUT')
+    if not output:
+        raise ValueError('ENGINE_TUNE_OUTPUT is missing, the folder for trained models')
+    return workshop.Workshop(bases, output, int(setting('ENGINE_TUNE_HOURS', '12')))
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
     setting = os.environ.get
@@ -269,11 +319,11 @@ def main():
         video = wants_video(setting('ENGINE_VIDEO', 'auto'))
         folder = setting('ENGINE_DATA') or os.path.join(tempfile.gettempdir(), 'privateai-engine')
         server = create_server(setting('ENGINE_HOST', '127.0.0.1'), int(setting('ENGINE_PORT', '8090')), setting('ENGINE_KEY', ''),
-                               folder if video else None, int(setting('ENGINE_MAX_MB', '512')) * 1024 * 1024)
+                               folder if video else None, int(setting('ENGINE_MAX_MB', '512')) * 1024 * 1024, shop=open_workshop(setting))
     except (ValueError, OSError) as error:
         sys.exit(f'The engine cannot start: {error}')
-    log.info('Private AI Engine %s listens on %s:%d, tasks: %s, videos: %s', VERSION, *server.server_address[:2],
-             ', '.join(server.tasks), 'yes' if video else 'no')
+    log.info('Private AI Engine %s listens on %s:%d, tasks: %s, videos: %s, training: %s', VERSION, *server.server_address[:2],
+             ', '.join(server.tasks), 'yes' if video else 'no', 'yes' if server.workshop else 'no')
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -14,14 +14,16 @@ Any program can use the engine over HTTP. It needs no Moodle: the requests hold 
 | --- | --- | --- |
 | 400 | `bad_request` | The request is not built as described here |
 | 401 | `key` | The access key is wrong |
-| 404 | `address`, `unknown_task` | Nothing at this address, or the engine does not have the task. It may be too old |
+| 404 | `address`, `unknown_task`, `unknown_training` | Nothing at this address, or the engine does not have the task or training. It may be too old |
 | 409 | `state` | The state was changed, is older than a day, or comes from another key, task or version. Begin again |
+| 409 | `full` | 20 finished trainings are kept. Delete one first |
 | 411 | `bad_request` | The length of the body is missing |
 | 413 | `too_large` | The request or the state would be too large |
 | 422 | `input` | The task cannot work with this input |
+| 422 | `base`, `too_few` | The engine has no such model to train, or there are too few different questions |
 | 422 | `model` | The model answered in the wrong form twice. Try again, or use a more capable model |
 | 500 | `internal` | An error in the engine. Its log says where |
-| 503 | `busy`, `no_video` | Too much work at the same time, or an engine without Firefox and FFmpeg |
+| 503 | `busy`, `no_video`, `no_tuning` | Too much work at the same time, or an engine without Firefox and FFmpeg or without the libraries for training |
 
 ## GET /v1/status
 
@@ -32,12 +34,13 @@ Any program can use the engine over HTTP. It needs no Moodle: the requests hold 
   "interface": 1,
   "tasks": [{"name": "demo", "version": 1, "steps": 2, "images": 3}, {"name": "write_questions", "version": 1, "steps": 2, "images": 0}],
   "video": {"available": true, "renderers": ["slides", "clips"]},
+  "tuning": {"available": true, "bases": ["small-3b"], "least": 50, "most": 5000},
   "limits": {"request": 4194304, "state": 1048576}
 }
 ```
 
 `steps` is the highest number of questions a task puts to the model, `images` the highest number of images it takes. The limits are in
-bytes.
+bytes. `tuning` says whether the engine trains models, which ones it has, and how many examples a training takes.
 
 ## POST /v1/tasks/{task}
 
@@ -642,6 +645,41 @@ for being late`, `length of the text` and `people in a group`. The best form for
 The result has up to 20 `contradictions` with `about`, `meaning`, `first` and `second`. A side has `value` and either `fact` or `text` with `quote`, both
 numbers counted from 1. Dates are read in English, German, French, Italian and Spanish. **It misses contradictions and sees some where there are
 none,** more so with small models, so show its findings as hints.
+
+## Training a model
+
+The engine can train a small model with questions and answers. This needs extra libraries and a folder with models, see the README.
+
+| Request | Answer |
+| --- | --- |
+| `POST /v1/trainings` | `{"id": "..."}`. The training waits for its turn, up to 5 can wait |
+| `GET /v1/trainings/{id}` | The state, see below |
+| `DELETE /v1/trainings/{id}` | `{}`. Stops the training and deletes its model |
+
+```json
+{
+  "base": "small-3b",
+  "instruction": "You are a friendly tutor.",
+  "pairs": [{"question": "When is the lab open?", "answer": "Every weekday from 8 to 18."}]
+}
+```
+
+`base` is one of `tuning.bases` in the status. A question has up to 2,000 characters, an answer up to 8,000 and the instruction, which can be
+left out, up to 2,000. Questions that occur twice count once.
+
+```json
+{
+  "status": "done", "progress": 100, "error": "", "folder": "/data/models/0f3c.../model",
+  "report": {"learned": 56, "held": 6, "before": 2.41, "after": 1.38, "better": true}
+}
+```
+
+The `status` is `queued`, `working`, `done` or `failed`. A tenth of the examples is held back: `before` and `after` say how badly the model
+predicts their answers without and with the training, so lower is better. `better` is true when the difference is more than chance would
+explain. **It is a first sign, not a proof that the answers are right.**
+
+`folder` is a complete model on the server of the engine, with a `Modelfile` for Ollama. The caller moves it to a model server. Anybody
+who can use the model can get the examples out of it, so send no personal data.
 
 ## Videos
 

@@ -270,11 +270,13 @@ class FilesTest(unittest.TestCase):
 
     def test_only_the_standard_library(self):
         folder = pathlib.Path(__file__).resolve().parent.parent / 'engine'
-        known = set('base64 decimal difflib hashlib hmac html http json logging math mmap operator os pathlib queue re secrets shutil signal subprocess sys '
+        known = set('base64 decimal difflib hashlib hmac html http importlib json logging math mmap operator os pathlib queue random re secrets shutil signal subprocess sys '
                     'tempfile threading time traceback unicodedata wave zlib'.split())
         for path in folder.rglob('*.py'):
+            # The program that trains a model is the only place for the libraries this needs. The engine itself never loads them.
+            more = {'peft', 'torch', 'transformers'} if path.name == 'trainer.py' else set()
             for name in re.findall(r'^\s*(?:import|from) ([a-z]\w*)', path.read_text(encoding='utf-8'), re.M):
-                self.assertIn(name, known, path)
+                self.assertIn(name, known | more, path)
 
 
 if __name__ == '__main__':

@@ -29,3 +29,5 @@
   names that begin with `ENGINE_`, and an access key is required.
 - At most 128 connections are open at the same time, so callers without a key cannot use up the memory.
 - The log no longer holds messages of FFmpeg or Firefox. The caller still gets them.
+- `POST /v1/trainings` trains a small model with checked questions and answers and tells whether it fits examples it has not seen better
+  than before. It is off until a folder with models is set, and it has not been run with a real model yet.
