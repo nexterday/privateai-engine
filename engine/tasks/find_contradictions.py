@@ -13,7 +13,7 @@ import re
 
 from ..errors import Refused
 from .base import Ask, Result, Task, choice, message, objects, read_object, text
-from .values import END, differ, find
+from .values import END, apart, differ, find, link
 
 MOST_TEXTS = 200
 MOST_LENGTH = 20000
@@ -51,23 +51,34 @@ FILLERS = {'the', 'a', 'an', 'your', 'this', 'der', 'die', 'das', 'den', 'dem', 
            'une', 'il', 'lo', 'i', 'gli', 'el', 'los', 'las', 'una', 'of', 'von', 'de', 'du', 'di', 'final'}
 
 
+# Words that point back to the sentence before. Those that are also an article or a form of address need a verb behind them.
+BACK = re.compile(r'(?<![^\W\d_])(?:it|they|es|er|ihn|(?:sie|il|elle|ils|elles)\s+(?:ist|sind|hat|haben|zählt|zählen|dauert|est|sont|a|ont|compte|'
+                  r'comptent|dure|doit))(?![^\W\d_])', re.I)
+
+
 def values(texts):
     """The values in the texts: number of the text, sentence, kind, value as written, what it is worth, and the sentence with the mark."""
     found = []
     seen = set()
     for number, entry in enumerate(texts):
-        for part in END.split(entry['text']):
-            part = ' '.join(part.split())[:400]
+        part = ''
+        for sentence in END.split(entry['text']):
+            last, part = part, ' '.join(sentence.split())[:400]
+            before = last if BACK.search(part) else ''
             if (number, part) in seen:
                 continue
             seen.add((number, part))
             at = 0
+            placed = []
             for kind, written, worth in find(part):
                 at = part.index(written, at)
-                marked = f'{part[:at]}>>{written}<<{part[at + len(written):]}'
                 worth = [sorted(worth[0]), worth[1]] if kind == 'date' else worth
-                found.append({'text': number, 'sentence': part, 'kind': kind, 'value': written, 'worth': worth, 'marked': marked})
+                placed.append({'kind': kind, 'value': written, 'worth': worth, 'at': at})
                 at += len(written)
+            for value in link(part, placed):
+                at = value.pop('at')
+                marked = f'{part[:at]}>>{value["value"]}<<{part[at + len(value["value"]):]}'
+                found.append({'text': number, 'sentence': part, 'before': before, **value, 'marked': marked})
     return found
 
 
@@ -90,6 +101,17 @@ def same(first, second):
     if not one or not two:
         return False
     return one == two or one < two and general(first) or two < one and general(second)
+
+
+def agree(first, second, named):
+    """Whether two passages can both be true, although the values differ. "150 to 250 words" and "at most 250 words" can."""
+    if 'text' in first and first['sentence'].lower() == second['sentence'].lower():
+        return True
+    # A sentence can give several values for one thing. When both sentences have one in common, it is the same rule in other words.
+    sides = [[value for value in named if value['meaning'] == side['meaning'] and value['kind'] == side['kind'] and same(value, side)
+              and (value is side or 'text' in side and value.get('text') == side['text'] and value.get('sentence') == side['sentence'])]
+             for side in (first, second)]
+    return any(not differ(one['kind'], one['worth'], two['worth']) for one in sides[0] for two in sides[1])
 
 
 class FindContradictions(Task):
@@ -148,8 +170,9 @@ class FindContradictions(Task):
             thing, meaning = (named.get('thing'), named.get('meaning')) if isinstance(named, dict) else (None, None)
             if not isinstance(thing, str) or meaning not in MEANINGS[value['kind']]:
                 continue
-            # A small model likes to name something from another sentence.
-            if set(words(thing)) & set(words(memory['names'][value['text']] + ' ' + value['sentence'])):
+            # A small model likes to name something from another sentence. The one before counts for "It is due on 12 June."
+            near = ' '.join((memory['names'][value['text']], value.get('before', ''), value['sentence']))
+            if set(words(thing)) & set(words(near)):
                 value['thing'], value['meaning'] = thing.strip()[:80], meaning
         memory['at'] += AT_ONCE
         return self.ask(memory) if memory['at'] < len(memory['values']) else self.end(memory)
@@ -174,7 +197,7 @@ class FindContradictions(Task):
                     continue
                 if (first['kind'], first['meaning']) != (second['kind'], second['meaning']):
                     continue
-                if same(first, second) and differ(first['kind'], first['worth'], second['worth']):
+                if same(first, second) and apart(first, second) and not agree(first, second, named):
                     pairs.add(pair)
                     found.append({'about': first['thing'], 'meaning': first['meaning'], 'first': self.side(memory, first),
                                   'second': self.side(memory, second)})

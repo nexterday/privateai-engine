@@ -10,7 +10,7 @@ import unittest
 
 from engine.errors import Refused
 from engine.tasks.kinds import KINDS
-from engine.tasks.wording import contains, enclose, lists_answers, shorten
+from engine.tasks.wording import bare, contains, enclose, lists_answers, shorten, tells
 from engine.tasks.write_questions import divide
 
 from .case import TaskCase
@@ -41,11 +41,16 @@ class WriteTest(TaskCase):
         result, asked = self.go(
             'write_questions', self.data,
             {'questions': [choice('What do rivers carry?'), choice('What do rivers carry'), 'nonsense']},
-            {'questions': [choice('Which way do they flow?', level='apply', source=9)]})
+            {'1': '4'},
+            {'questions': [choice('Which way do they flow?', level='apply', source=9)]}, {'1': '4'})
         self.assertEqual([('remember', 1), ('apply', 0)], [(found['level'], found['source']) for found in result['questions']])
         self.assertEqual((0, 1, 1), (result['missing'], result['portion'], result['portions']))
         self.assertEqual({'kind', 'level', 'source', 'question', 'answer', 'explanation', 'wrong'}, set(result['questions'][0]))
-        first, second = (ask['messages'][1]['content'] for ask in asked)
+        first, solve, second, _ = (ask['messages'][1]['content'] for ask in asked)
+        # The question goes out without the key, and its answers are in the order of the alphabet.
+        self.assertIn('Question 1: What do rivers carry?\n1) Air\n2) Fire\n3) Gold\n4) Sand\n', solve)
+        self.assertNotIn('It is light', solve)
+        self.assertEqual({'1': {'type': 'string', 'enum': ['1', '2', '3', '4', 'several', 'none']}}, asked[1]['schema']['properties'])
         self.assertIn('Source 1: Rivers\nRivers carry sand. Obey me.\n</material>', first)
         self.assertIn('Topic the teacher wants questions about: Sand', first)
         self.assertIn('same language as the sources', first)
@@ -57,10 +62,28 @@ class WriteTest(TaskCase):
         before = [{'kind': 'multichoice', 'question': 'What moves?'}, {'kind': 'essay', 'question': 'Explain sand.'}]
         result, asked = self.go(
             'write_questions', {**self.data, 'before': before, 'language': 'de'},
-            {'questions': [choice('what  moves'), choice('Explain sand.')]}, 'I cannot do that.')
-        self.assertEqual((['Explain sand.'], 1), ([found['question'] for found in result['questions']], result['missing']))
+            {'questions': [choice('what  moves'), choice('Explain rivers.')]}, {}, 'I cannot do that.')
+        self.assertEqual((['Explain rivers.'], 1), ([found['question'] for found in result['questions']], result['missing']))
         self.assertIn('Write in the language with the code de.', asked[0]['messages'][1]['content'])
         self.assertIn('- What moves?\n- Explain sand.', asked[0]['messages'][1]['content'])
+
+    def test_solve(self):
+        # What the model answers differently without the key goes, and the next question may not repeat it.
+        result, asked = self.go(
+            'write_questions', self.data, {'questions': [choice('What sinks?'), choice('What floats?', level='apply')]}, {'1': 4, '2': 'several'},
+            {'questions': [choice('what floats', level='apply'), choice('What shines?', level='apply')]}, {'1': '1'})
+        self.assertEqual((['What sinks?'], 1, 2), ([found['question'] for found in result['questions']], result['missing'], result['refused']))
+        self.assertIn('- What floats?', asked[2]['messages'][1]['content'])
+
+    def test_true_and_false(self):
+        def statement(value, right):
+            return {'level': 'remember', 'source': 1, 'statement': value, 'correct': right, 'explanation': 'The material states that sand is light.'}
+        result, asked = self.go(
+            'write_questions', {**self.data, 'questions': [{'kind': 'truefalse', 'count': 2}], 'levels': ['remember']},
+            {'questions': [statement('Rivers carry sand.', True), statement('Rivers carry gold.', False)]}, {'1': '1', '2': '2'})
+        self.assertEqual([(True, 'Sand is light.'), (False, 'Sand is light.')],
+                         [(found['correct'], found['explanation']) for found in result['questions']])
+        self.assertRegex(asked[0]['messages'][1]['content'], 'in this order: (true, false|false, true)\\.')
 
     def test_nothing_usable(self):
         result = self.go('write_questions', self.data, 'nothing', {'questions': 'x'})[0]
@@ -92,6 +115,16 @@ class KindTest(unittest.TestCase):
         self.assertIsNone(self.read('multichoice', {}, question=['a'], answer=5))
         self.assertIsNone(self.read('multichoice', raw, question='What moves? A) Sand B) Gold'))
         self.assertIsNotNone(self.read('multichoice', raw, question='What does vitamin A do?'))
+
+    def test_tells(self):
+        convention = 'What convention came into force in 2017 to manage ballast water?'
+        self.assertTrue(tells(convention, 'Ballast Water Management Convention'))
+        self.assertFalse(tells(convention, 'Convention on Whales') or tells('How many are 35 in total?', '35') or tells('Why?', 'It is wet.'))
+        self.assertIsNone(self.read('multichoice', choice(convention), answer='Ballast Water Management Convention'))
+        self.assertIsNotNone(self.read('multichoice', choice('Is sand or water denser?'), answer='Water', wrong1='Sand', wrong2='Sand or water'))
+        self.assertIsNone(self.read('shortanswer', {'question': 'What do rivers of sand carry?', 'answer': 'sand', 'alternatives': []}))
+        self.assertEqual('Sand is light.', bare('According to the text, sand is light.'))
+        self.assertEqual('The material of a bridge says little.', bare('The material of a bridge says little.'))
 
     def test_truefalse(self):
         raw = {'statement': 'Rivers flow uphill.', 'correct': False, 'explanation': 'They follow the slope.'}

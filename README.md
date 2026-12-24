@@ -12,7 +12,7 @@ software can do the same through a [documented interface](docs/INTERFACE.md).
 
 ## What it can do today
 
-Version 0.1.0 is the foundation:
+Version 0.1.1 can do this:
 
 - One task, `demo`, which shows how the interface works. It is not meant for teaching.
 - Exam questions: `write_questions` writes them from material, `check_questions` looks for unclear wording, bias and questions that

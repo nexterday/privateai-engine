@@ -30,9 +30,9 @@ Any program can use the engine over HTTP. It needs no Moodle: the requests hold 
 ```json
 {
   "name": "privateai-engine",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "interface": 1,
-  "tasks": [{"name": "demo", "version": 1, "steps": 2, "images": 3}, {"name": "write_questions", "version": 1, "steps": 2, "images": 0}],
+  "tasks": [{"name": "demo", "version": 1, "steps": 2, "images": 3}, {"name": "write_questions", "version": 1, "steps": 4, "images": 0}],
   "video": {"available": true, "renderers": ["slides", "clips"]},
   "tuning": {"available": true, "bases": ["small-3b"], "least": 50, "most": 5000},
   "limits": {"request": 4194304, "state": 1048576, "training": 33554432}
@@ -163,7 +163,8 @@ store what is finished, so that nothing is lost when a server fails in the middl
 | `portion` | Number of the portion |
 | `before` | Questions of earlier portions, so that none is written twice. At most 100 |
 
-The result has `questions`; `missing`, how many of this portion the model did not manage; `portion`; and `portions`, how many there are.
+The result has `questions`; `missing`, how many of this portion the model did not manage; `refused`, how many were taken out because the model
+answered them differently without the key; `portion`; and `portions`, how many there are.
 Every question has `kind`, `level`, `source` (number of the source, 0 when it is not known), `question`, `explanation`, and:
 
 | Kind | Fields |
@@ -174,8 +175,10 @@ Every question has `kind`, `level`, `source` (number of the source, 0 when it is
 | `shortanswer` | `answer`; `alternatives`, up to 5 other right answers |
 | `essay` | `points`, what a good answer contains |
 
-The engine checks the form: no answer is there twice, statements are no questions, and so on. It cannot know whether a question is right, and
-models do mark wrong answers as right, small ones more often. **A person has to read every question before learners see it.**
+The engine checks the form: no answer is there twice, statements are no questions, no question holds all words of its answer, and so on. For
+`multichoice` and `truefalse` the model then answers its own questions from the material, without the key, and a question stays only when both
+agree. In a trial, `qwen2.5:7b` and `qwen2.5:32b` found all of 8 wrong keys this way and kept all of 8 right ones. This is a small trial. It does not find a
+weak wrong answer, an explanation that is wrong, or a fault the model makes twice, and short answers, matching and essays are not checked. **A person has to read every question before learners see it.**
 
 ## The task check_questions
 
@@ -659,7 +662,8 @@ points set by teachers.
 ## The task find_contradictions
 
 Finds values in texts that cannot both be true, such as two dates for one deadline. The engine finds the dates, times, durations, shares and
-numbers, the model only says what each one belongs to, and the engine compares them.
+numbers, the model only says what each one belongs to, and the engine compares them. Ranges and limits are understood: "150 to 250 words" and
+"at most 250 words" can both be true.
 
 ```json
 {"input": {

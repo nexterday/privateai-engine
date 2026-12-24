@@ -8,7 +8,8 @@
 import unittest
 
 from engine.errors import Refused
-from engine.tasks.values import differ, find
+from engine.tasks.find_contradictions import values
+from engine.tasks.values import apart, differ, find
 from .case import TaskCase
 
 
@@ -42,6 +43,19 @@ class ValuesTest(unittest.TestCase):
         self.assertFalse(differ('date', one, other))
         self.assertTrue(differ('date', find('12 June 2025')[0][2], other))
         self.assertFalse(differ('time', find('6 pm')[0][2], find('18:00')[0][2]))
+
+
+    def test_apart(self):
+        first = lambda sentence: values([{'text': sentence}])[0]
+        for one, two, expected in (
+            ('150 to 250 words', '200 words', False), ('between 150 and 250 words', '300 words', True), ('150-250 words', '250 words', False),
+            ('zwischen 10 und 20 Prozent', '30 %', False), ('at least 150 words', 'at most 250 words', False),
+            ('mindestens 300 Wörter', 'höchstens 250 Wörter', True), ('at most 250 words', 'at most 300 words', True),
+            ('up to three attempts', '2 attempts', True), ('2 to 3 hours', '4 hours', False), ('2 hours', '3 hours', True),
+            ('12 June to 14 June', '14.06.', False), ('12 June to 14 June', '15 June', True),
+        ):
+            self.assertEqual(expected, apart(first(one), first(two)), (one, two))
+        self.assertEqual(['3 hours'], [value['value'] for value in values([{'text': 'It takes 2 to 3 hours.'}])])
 
 
 class FindContradictionsTest(TaskCase):
@@ -92,3 +106,12 @@ class FindContradictionsTest(TaskCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+    def test_same_rule(self):
+        texts = [{'name': 'Report', 'text': 'Write 150 to 250 words. Hand it in by 2 January.'},
+                 {'name': 'Welcome', 'text': 'The report has at least 150 and at most 250 words. It is due on 9 January.'},
+                 {'name': 'Forum', 'text': 'The report has at most 250 words.'}]
+        length, due = ('report', 'length of the text'), ('report', 'deadline')
+        result = self.go('find_contradictions', {'texts': texts}, slots(length, length, due, length, length, due, length))[0]
+        self.assertEqual([('2 January', '9 January')],
+                         [(found['first']['value'], found['second']['value']) for found in result['contradictions']])

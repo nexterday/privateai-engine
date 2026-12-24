@@ -15,6 +15,8 @@ SPACE = re.compile(r'[\s\x00-\x1f\x7f-\x9f]+')
 # What people and models write differently when they quote: spaces, quotation marks and dots.
 QUOTING = re.compile(r'[\s"\'.…«»‘’‚‛“”„‟‹›]+')
 STAGE = re.compile(r'(?<!\*)\*[^*\n]{1,200}\*(?!\*)')
+NAMED = re.compile(r'^(?:according to the (?:material|text|source|passage)s?,?\s+|(?:as )?the (?:material|text|source|passage)s? '
+                   r'(?:clearly |also )?(?:states?|says?|explains?|mentions?|notes?|describes?|indicates?|shows?|confirms?|specif(?:y|ies)),?\s+that\s+)', re.IGNORECASE)
 MARKS = re.compile(r'[*_#`]+')
 SPEAKER = re.compile(r'^\s*(partner|assistant|coach)\s*:\s*', re.IGNORECASE)
 
@@ -112,9 +114,21 @@ def lists_answers(question):
     return bool(LISTED.search(question))
 
 
+def tells(question, answer):
+    """Whether a question holds every word of an answer that matters, also with another ending."""
+    asked, sought = ({word[:5] for word in words(value).split() if len(word) > 3 and not word.isdigit()} for value in (question, answer))
+    return bool(sought) and sought <= asked
+
+
 def contains(term, content):
     """Whether whole words are in a content. Both in the form for comparisons."""
     return term in content and bool(re.search(r'(?<![^\W_])' + re.escape(term) + r'(?![^\W_])', content))
+
+
+def bare(value):
+    """An explanation for learners without "The material states that". They never saw the material."""
+    found = NAMED.sub('', value)
+    return found[:1].upper() + found[1:]
 
 
 def shorten(value, most):
