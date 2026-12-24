@@ -652,7 +652,7 @@ The engine can train a small model with questions and answers. This needs extra 
 
 | Request | Answer |
 | --- | --- |
-| `POST /v1/trainings` | `{"id": "..."}`. The training waits for its turn, up to 5 can wait |
+| `POST /v1/trainings` | `{"id": "..."}`. One is done at a time, and at most 5 are open |
 | `GET /v1/trainings/{id}` | The state, see below |
 | `DELETE /v1/trainings/{id}` | `{}`. Stops the training and deletes its model |
 
