@@ -22,6 +22,9 @@
   each statement and drops statements without any.
 - The tasks `read_page`, which copies a page of handwriting with crossed-out lines and doubtful words marked, and `sort_pages`, which finds missing
   and double pages in a stack of exams.
+- The task `suggest_points`, which suggests points for each criterion of a rubric or marking guide, with a passage of the answer and a reason. It
+  marks points above the lowest without a passage as doubtful. Tried with 24 answers made on a computer, 72 criteria, one run: `qwen2.5:32b` 70 as
+  expected (71 with rubric levels), `qwen2.5:7b` 66. None of the wrong ones was marked as doubtful. Never tried with real exams.
 - The task `find_themes`, which finds the themes in what many people wrote and names the answers behind each one.
 - The task `write_alt_text`, which describes a picture for people who do not see it.
 - The task `group_texts`, which finds texts that are alike from the vectors of a search model.

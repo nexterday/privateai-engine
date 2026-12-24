@@ -625,6 +625,37 @@ Puts the pages of a stack together. Asks no model.
 `state` is `sure`, `double` (the same page is there more than once), `guess` (from the pages before and after it) or `unknown`. A guess counts as missing
 until somebody confirms it.
 
+## The task suggest_points
+
+Suggests points for an answer in an exam. **It is a draft for a person who decides about every point.** Do not save its points as a grade without that. In the European Union,
+systems that evaluate learning outcomes are listed as high-risk in Annex III of the AI Act, so check your duties first.
+
+It scores a text, never a picture. Models overlook strokes through a line, so let a person compare the text with the picture and take out what is crossed out before.
+
+```json
+{"input": {
+  "questions": "A resistor of 40 ohm is connected to 12 V. Calculate the current.",
+  "answer": "I = U/R = 0.3 A",
+  "criteria": [
+    {"name": "Current", "description": "0.3 A, with the unit", "points": 1},
+    {"name": "Way", "levels": [{"text": "No way shown", "points": 0}, {"text": "Formula and numbers", "points": 2}]}
+  ]
+}}
+```
+
+There can be 30 criteria, each with either `points`, the most it is worth, or `levels`. The model is asked about six at a time. The result has `criteria` in the same order:
+
+| Field | |
+| --- | --- |
+| `points` | Suggested points, or null when there is no suggestion |
+| `level` | Number of the level from 1, or 0 |
+| `quote` | A passage that is really in the answer, or empty |
+| `reason` | One sentence for the person who marks |
+| `doubtful` | True when there are points but no passage. **False does not mean that the points are right** |
+
+**What was tried:** 24 answers made on a computer, with 72 criteria, points set by the author and one run. See the changelog. Nothing was tried with real handwriting or
+points set by teachers.
+
 ## The task find_contradictions
 
 Finds values in texts that cannot both be true, such as two dates for one deadline. The engine finds the dates, times, durations, shares and
