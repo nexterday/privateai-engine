@@ -108,4 +108,6 @@ The source is public, but this is not open source: the engine is under the [Poly
 education, research, public institutions and personal use. It is not licensed for commercial use. The Moodle plugins of Private AI are
 separate programs under the GNU GPL v3 or later.
 
+This is an independent personal project, made in my own time.
+
 Use at your own risk.
