@@ -1,0 +1,22 @@
+name: Fault
+description: A task gives a wrong result, or the engine stops.
+body:
+  - type: markdown
+    attributes:
+      value: Please do not post texts of learners. Replace them with invented ones.
+  - type: input
+    id: task
+    attributes:
+      label: Task, for example write_questions, or video or training
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the engine, language model, and Docker or Python version

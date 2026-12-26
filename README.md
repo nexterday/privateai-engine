@@ -12,7 +12,7 @@ software can do the same through a [documented interface](docs/INTERFACE.md).
 
 ## What it can do today
 
-Version 0.1.1 can do this:
+Version 0.1.2 can do this:
 
 - One task, `demo`, which shows how the interface works. It is not meant for teaching.
 - Exam questions: `write_questions` writes them from material, `check_questions` looks for unclear wording, bias and questions that
@@ -120,7 +120,15 @@ this project, and neither has the step to a model server. Try it with a small mo
   **It remembers what it learned**, so it can repeat an example to anybody who uses it.
 - **Log:** names of tasks, sizes, times and kinds of errors. No texts and no addresses of callers.
 
-## Tests
+## Quality
+
+| What | How much (version 0.1.2) |
+| --- | --- |
+| Unit tests | 149, on Python 3.9 and 3.13, one of them makes a real video |
+| Trial with real programs | version 0.1.1 with Moodle 5.3, the model `qwen2.5:7b` and a real voice: a video of 42 seconds from a page of a course |
+
+Not tested: training with a real model, and most tasks only with prepared answers instead of a real model. These numbers do not replace a
+trial with your own model and material. The [test plan](docs/TEST_PLAN.md) says how to repeat the tests.
 
 ```
 python3 -m unittest

@@ -1,0 +1,9 @@
+name: Idea
+description: A new task or another improvement.
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Who needs it, and for what
+    validations:
+      required: true

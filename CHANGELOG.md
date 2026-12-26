@@ -1,5 +1,11 @@
 # Changes
 
+## 0.1.2 (2026-12-26)
+
+- Small models write several sources in one mark, such as `[1, 3]` or `[2-5]`. `coach_entry` now names all of them, and the marks no
+  longer stay behind in replies, study sheets, conversations and overviews.
+- Test plan and project files.
+
 ## 0.1.1 (2026-12-24)
 
 - `write_questions` has the model answer its multiple choice and true or false questions without the key, and takes out those it answers

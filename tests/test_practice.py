@@ -65,6 +65,10 @@ class CoachTest(TaskCase):
         result, asked = self.go('coach_entry', {**SCENE, 'passages': passages, 'turns': [turn('learner', 'I washed my hands.')]},
                                 'You washed them [3], as it says [2]. Also [1] and [7]. Why?')
         self.assertEqual({'text': 'You washed them [1], as it says [1]. Also [2] and. Why?', 'sources': [3, 1]}, result)
+        for answer, text, sources in (('Good [1-3].', 'Good [1][2].', [1, 2]), ('Good [3, 1].', 'Good [1][2].', [3, 1]),
+                                      ('Good [2 – 9]. Or [5-6]?', 'Good [1]. Or?', [2])):
+            result, _ = self.go('coach_entry', {**SCENE, 'passages': passages, 'turns': [turn('learner', 'Done.')]}, answer)
+            self.assertEqual({'text': text, 'sources': sources}, result)
         self.assertEqual(['system', 'user'], [entry['role'] for entry in asked[0]['messages']])
         self.assertIn('in the language of the entry', asked[0]['messages'][0]['content'])
 
