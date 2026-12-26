@@ -30,7 +30,7 @@ Any program can use the engine over HTTP. It needs no Moodle: the requests hold 
 ```json
 {
   "name": "privateai-engine",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "interface": 1,
   "tasks": [{"name": "demo", "version": 1, "steps": 2, "images": 3}, {"name": "write_questions", "version": 1, "steps": 4, "images": 0}],
   "video": {"available": true, "renderers": ["slides", "clips"]},

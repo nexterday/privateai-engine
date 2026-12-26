@@ -40,6 +40,9 @@ class SourcesTest(TaskCase):
         self.assertIn('## Report\n[1] Hand in the report as a PDF by 12 June 2026.\n[2] It has', prompt)
         self.assertIn('language of the question', prompt)
         self.assertEqual(1, prompt.count('</question>'))
+        for mark in ('[1, 2]', '[1-2]', '[1 – 2]'):
+            result, _ = self.go('draft_reply', data, {**good, 'reply': f'Hand it in as a PDF {mark}.'})
+            self.assertEqual('Hand it in as a PDF.', result['reply'])
         # A reply that rests on nothing is no answer.
         result, _ = self.go('draft_reply', {**data, 'language': 'de'}, 'Sorry', {**good, 'sentences': [9]})
         self.assertEqual((False, []), (result['answered'], result['evidence']))

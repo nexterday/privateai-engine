@@ -13,7 +13,7 @@ from .wording import clean_list, dicts, differ, enclose, line, numeric, tidy, wo
 
 TEXT = {'type': 'string'}
 MOST_PASSAGES, MOST_TOPICS, MOST_SENTENCES = 12, 20, 12
-CITATION = re.compile(r'\s?\[\d{1,3}(?:\s*,\s*\d{1,3})*\]')
+CITATION = re.compile(r'\s?\[\d{1,3}(?:\s*[,\-–]\s*\d{1,3})*\]')
 # The number in front of an entry of a list is no statement.
 COUNTER = re.compile(r'^\s*\d{1,2}[.)]\s', re.M)
 FIGURE = re.compile(r'\d+(?:[.,:/]\d+)*')
