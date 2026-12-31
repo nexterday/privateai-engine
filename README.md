@@ -8,17 +8,13 @@ programs can use it too. It runs in the network of the school or university.
 
 **This is an early version of a personal hobby project.** Most tasks have been tested only with prepared answers, not with a real model.
 
-![Figure 1. Moodle gives material to the engine, receives instructions, puts them to the language model, and returns the answer to the engine for checking. Engine and model have no connection.](docs/images/figure-1.svg)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-1-dark.svg"><img src="docs/images/figure-1-light.svg" width="100%" alt="Figure 1. A list of the five messages of one step of a task. Moodle sends the material to the engine and receives instructions. Moodle sends the instructions to the model and receives the answer. Moodle sends the answer to the engine to be checked. Engine and model have no connection."></picture>
 
 *Figure 1. The engine never talks to the model. Moodle carries every message between them.*
 
 ## Design
 
-| Decision | Reason | Cost |
-|:--|:--|:--|
-| No connection to the model | The engine needs no address or password of it | The calling program passes on each message |
-| No texts stored between steps | Material of learners is not collected | Unfinished work travels as a signed text, valid for one day |
-| Every answer is checked | Small models often miss the required form | The model may be asked again |
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/table-design-dark.svg"><img src="docs/images/table-design-light.svg" width="100%" alt="Design decisions. There is no connection to the model, so the engine needs no address or password of it; the calling program passes on each message. No texts are stored between steps, so material of learners is not collected; unfinished work travels as a signed text, valid for one day. Every answer is checked, because small models often miss the required form; the model may be asked again."></picture>
 
 Checks find errors of form and some errors of content. They do not prove that an answer is right, so a person has to read it.
 
