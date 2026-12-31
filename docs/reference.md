@@ -60,6 +60,14 @@ examples is held back to notice when a model only learns them by heart.
 **Not tested:** the automatic tests use a stand-in for the libraries. A training with a real model and real libraries has not been done by
 this project, and neither has the step to a model server. Try it with a small model first.
 
+## Design decisions
+
+| Decision | Reason | Cost |
+| --- | --- | --- |
+| No connection to the model | The engine needs no address or password of it | The calling program passes on each message |
+| No texts stored between steps | Material of learners is not collected | Unfinished work travels as a signed text, valid for one day |
+| Every answer is checked | Small models often miss the required form | The model may be asked again |
+
 ## What it keeps
 
 - **Tasks:** nothing. What a task has to remember between two steps goes back to the caller as a signed text, which is valid for one day.

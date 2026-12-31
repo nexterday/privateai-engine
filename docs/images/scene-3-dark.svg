@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. Moodle sends the engine an essay in which the name Zoé Martin stands. The engine makes the instructions, returns them with a signed state, and keeps no text. Afterwards its log holds only the name of the task, the size and the time.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="181" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">1 a text arrives</text>
+<rect x="22" y="66" width="116" height="106" rx="3" fill="none" stroke="#5eead4" stroke-width="2.2"/>
+<text x="80" y="58" font-size="14" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">engine</text>
+<text x="33" y="92" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">essay by</text>
+<text x="33" y="114" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Zoé Martin</text>
+<rect x="150" y="66" width="116" height="106" rx="3" fill="none" stroke="#6e7681" stroke-width="2.2"/>
+<text x="208" y="58" font-size="14" font-weight="700" fill="#9198a1" text-anchor="middle" xml:space="preserve">Moodle</text>
+<text x="161" y="92" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">essay by</text>
+<text x="161" y="114" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Zoé Martin</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The engine reads the</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">text with the name in it.</text>
+<path d="M303 147l-12-9v18z" fill="#9198a1"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="322" y="4" width="160" height="24" fill="#0d1117"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">2 it goes back</text>
+<rect x="328" y="66" width="116" height="106" rx="3" fill="none" stroke="#5eead4" stroke-width="2.2"/>
+<text x="386" y="58" font-size="14" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">engine</text>
+<text x="339" y="92" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">nothing</text>
+<text x="339" y="114" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">kept</text>
+<rect x="456" y="66" width="116" height="106" rx="3" fill="none" stroke="#6e7681" stroke-width="2.2"/>
+<text x="514" y="58" font-size="14" font-weight="700" fill="#9198a1" text-anchor="middle" xml:space="preserve">Moodle</text>
+<text x="467" y="92" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">essay by</text>
+<text x="467" y="114" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Zoé Martin</text>
+<text x="467" y="136" font-size="14" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">+ state,</text>
+<text x="467" y="158" font-size="14" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">signed</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Moodle carries what the</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">next step needs.</text>
+<path d="M609 147l-12-9v18z" fill="#9198a1"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="628" y="4" width="160" height="24" fill="#0d1117"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">3 what is left</text>
+<rect x="634" y="66" width="116" height="106" rx="3" fill="none" stroke="#5eead4" stroke-width="2.2"/>
+<text x="692" y="58" font-size="14" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">engine</text>
+<text x="645" y="92" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">log:</text>
+<text x="645" y="114" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">task, size,</text>
+<text x="645" y="136" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">time</text>
+<rect x="762" y="66" width="116" height="106" rx="3" fill="none" stroke="#6e7681" stroke-width="2.2"/>
+<text x="820" y="58" font-size="14" font-weight="700" fill="#9198a1" text-anchor="middle" xml:space="preserve">Moodle</text>
+<text x="773" y="92" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">essay by</text>
+<text x="773" y="114" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Zoé Martin</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The log has no texts and</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">no addresses of callers.</text>
+</g>
+</svg>
