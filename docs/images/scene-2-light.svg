@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. The engine asks for a list, and the model writes: Sure, I can help. That is no list. The engine asks once more, and the model sends a list. The engine passes the checked result to Moodle.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="140" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 wrong form</text>
+<text x="48" y="58" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">engine</text>
+<path d="M48 66V184" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="144" y="58" font-size="14" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">Moodle</text>
+<path d="M144 66V184" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="240" y="58" font-size="14" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">model</text>
+<path d="M240 66V184" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<rect x="93" y="88" width="103" height="17" fill="#ffffff"/>
+<text x="144.0" y="101" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">send a list</text>
+<path d="M48 112H230" fill="none" stroke="#8c959f" stroke-width="2.6"/>
+<path d="M240 112l-12-6v12z" fill="#8c959f"/>
+<circle cx="144" cy="112" r="5" fill="#ffffff" stroke="#8c959f" stroke-width="2.4"/>
+<rect x="67" y="136" width="154" height="17" fill="#ffffff"/>
+<text x="144.0" y="149" font-size="14" font-weight="700" fill="#b42318" text-anchor="middle" xml:space="preserve">Sure, I can help!</text>
+<path d="M240 160H58" fill="none" stroke="#b42318" stroke-width="2.6"/>
+<path d="M48 160l12-6v12z" fill="#b42318"/>
+<circle cx="144" cy="160" r="5" fill="#ffffff" stroke="#b42318" stroke-width="2.4"/>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The answer cannot be</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">used by a program.</text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="129" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 once more</text>
+<text x="354" y="58" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">engine</text>
+<path d="M354 66V184" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="450" y="58" font-size="14" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">Moodle</text>
+<path d="M450 66V184" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="546" y="58" font-size="14" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">model</text>
+<path d="M546 66V184" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<rect x="377" y="88" width="146" height="17" fill="#ffffff"/>
+<text x="450.0" y="101" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">please try again</text>
+<path d="M354 112H536" fill="none" stroke="#8c959f" stroke-width="2.6"/>
+<path d="M546 112l-12-6v12z" fill="#8c959f"/>
+<circle cx="450" cy="112" r="5" fill="#ffffff" stroke="#8c959f" stroke-width="2.4"/>
+<rect x="373" y="136" width="154" height="17" fill="#ffffff"/>
+<text x="450.0" y="149" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">[&quot;rain&quot;, &quot;river&quot;]</text>
+<path d="M546 160H364" fill="none" stroke="#0f766e" stroke-width="2.6"/>
+<path d="M354 160l12-6v12z" fill="#0f766e"/>
+<circle cx="450" cy="160" r="5" fill="#ffffff" stroke="#0f766e" stroke-width="2.4"/>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The engine asks a second</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">time, not for ever.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="140" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 the result</text>
+<text x="660" y="58" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">engine</text>
+<path d="M660 66V184" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="756" y="58" font-size="14" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">Moodle</text>
+<path d="M756 66V184" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="852" y="58" font-size="14" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">model</text>
+<path d="M852 66V184" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<rect x="678" y="88" width="60" height="17" fill="#ffffff"/>
+<text x="708.0" y="101" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">result</text>
+<path d="M660 112H746" fill="none" stroke="#0f766e" stroke-width="2.6"/>
+<path d="M756 112l-12-6v12z" fill="#0f766e"/>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Moodle gets an answer in</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">the agreed form.</text>
+</g>
+</svg>

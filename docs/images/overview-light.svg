@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 272" role="img" aria-labelledby="t">
+<title id="t">Two ways to get exam questions from a language model. Without the engine, one request for 10 questions gives one long answer that nobody has checked. With the engine, the work has small steps: write 4 questions, check the form, have the model answer them without the key, take out those that differ, and go on with the next 4.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="436" height="250" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="170" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">the model alone</text>
+<text x="24" y="70" font-size="15" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">&gt; Write 10 exam questions.</text>
+<path d="M24 90h330" fill="none" stroke="#8c959f" stroke-width="10"/>
+<path d="M24 112h260" fill="none" stroke="#8c959f" stroke-width="10"/>
+<path d="M24 134h372" fill="none" stroke="#8c959f" stroke-width="10"/>
+<path d="M24 156h300" fill="none" stroke="#8c959f" stroke-width="10"/>
+<text x="24" y="188" font-size="14" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">one long answer</text>
+<text x="24" y="242" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Nothing has been checked.</text>
+<rect x="462" y="16" width="436" height="250" fill="none" stroke="#0f766e" stroke-width="1.6"/>
+<rect x="476" y="4" width="170" height="24" fill="#ffffff"/>
+<text x="484" y="22" font-size="17" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">with the engine</text>
+<text x="484" y="70" font-size="15" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">1</text>
+<text x="510" y="70" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">write 4 questions</text>
+<path d="M854 64l5 6 10-13" fill="none" stroke="#0f766e" stroke-width="3"/>
+<text x="484" y="97" font-size="15" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">2</text>
+<text x="510" y="97" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">check the form</text>
+<path d="M854 91l5 6 10-13" fill="none" stroke="#0f766e" stroke-width="3"/>
+<text x="484" y="124" font-size="15" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">3</text>
+<text x="510" y="124" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">answer them without the key</text>
+<path d="M854 118l5 6 10-13" fill="none" stroke="#0f766e" stroke-width="3"/>
+<text x="484" y="151" font-size="15" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">4</text>
+<text x="510" y="151" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">take out what differs</text>
+<path d="M854 145l5 6 10-13" fill="none" stroke="#0f766e" stroke-width="3"/>
+<text x="484" y="178" font-size="15" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">5</text>
+<text x="510" y="178" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">go on with the next 4</text>
+<text x="484" y="242" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Small steps, with checks in between.</text>
+</g>
+</svg>
