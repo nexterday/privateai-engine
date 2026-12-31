@@ -66,7 +66,7 @@ Use a page of about 600 words as material. In Moodle all of this starts from the
 
 - [ ] TP-30 A small model and 100 checked pairs on a computer with a graphics card. The training ends, and the folder holds a complete
   model.
-- [ ] TP-31 Bring it to Ollama as described in the README. It answers one of the questions as it was taught.
+- [ ] TP-31 Bring it to Ollama as described in the [reference](reference.md#training-a-model). It answers one of the questions as it was taught.
 - [ ] TP-32 A model with own program code (`.py` files) is not offered as a base.
 
 ## Failures
