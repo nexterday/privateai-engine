@@ -683,7 +683,7 @@ none,** more so with small models, so show its findings as hints.
 
 ## Training a model
 
-The engine can train a small model with questions and answers. This needs extra libraries and a folder with models, see the README.
+The engine can train a small model with questions and answers. This needs extra libraries and a folder with models, see the [reference](reference.md#training-a-model).
 
 | Request | Answer |
 | --- | --- |
