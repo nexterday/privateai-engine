@@ -94,6 +94,7 @@ One course with 30 pages of material, one teacher and a group of learners on a t
 | What | Version | Result |
 |---|---|---|
 | `word_notes` with `qwen2.5:7b`: 40 sets of notes in three languages, 121 notes | 0.2.0 | 6 sentences did not say what the note says: 3 reversed it or lost its point, 2 added a request, 1 changed who did what. 5 of the 6 were marked, and 4 good ones too. No added praise, no added fault |
+| The same with `qwen2.5:32b` | 0.2.0 | 1 of 121 wrong, a German word with another meaning, not marked. Nothing added or reversed |
 | The same with `qwen2.5:3b` | 0.2.0 | About 38 of 121 wrong: sentences at the wrong note, reversed, or in another language. 13 of them were not marked. Too small for this task |
 | Video of 42 seconds, 1920 x 1080, English voice and captions | 0.1.1 | 12 seconds in the engine, 90 seconds in Moodle from order to finished video |
 

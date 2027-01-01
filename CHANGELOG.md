@@ -4,7 +4,7 @@
 
 - New task `word_notes`: puts the short notes of a teacher into sentences for the learner. It never gets the work of the learner, keeps each
   sentence beside its note, and marks those that may say something else. In a trial with 121 notes, `qwen2.5:7b` got 6 sentences wrong, of
-  which 5 were marked. `qwen2.5:3b` got about 38 wrong and is too small for this.
+  which 5 were marked. `qwen2.5:32b` got 1 wrong. `qwen2.5:3b` got about 38 wrong and is too small for this.
 - A finished training is saved before the engine reports it. Before, a restart in that moment lost the model.
 - A disk that fills up during a training no longer stops the trainings after it.
 
