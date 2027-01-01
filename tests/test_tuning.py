@@ -202,6 +202,33 @@ class WorkshopTest(unittest.TestCase):
         self.assertFalse(folder.parent.exists())
         self.assertEqual(404, self.ask('GET', '/v1/trainings/' + data['id'])[0])
 
+    def test_the_outcome_is_saved_before_it_is_told(self):
+        shop = self.open()
+        save, told = shop.save, []
+
+        def watch(runid, run):
+            told.append((run['status'], shop.runs[runid]['status']))
+            save(runid, run)
+        with unittest.mock.patch.object(shop, 'save', watch):
+            runid = self.ask('POST', '/v1/trainings', {'base': 'small-1b', 'pairs': pairs(50)})[1]['id']
+            self.wait(runid, 'done', 'failed')
+        self.assertEqual(('done', 'working'), told[-1])
+
+    def test_a_disk_that_fills_up_during_a_training(self):
+        shop = self.open()
+        save = shop.save
+
+        def full(runid, run):
+            if run['status'] != 'queued':
+                raise OSError(28, 'full')
+            save(runid, run)
+        with unittest.mock.patch.object(shop, 'save', full):
+            runid = self.ask('POST', '/v1/trainings', {'base': 'small-1b', 'pairs': pairs(50)})[1]['id']
+            self.assertEqual('failed', self.wait(runid, 'done', 'failed')['status'])
+        # The next training still runs.
+        second = self.ask('POST', '/v1/trainings', {'base': 'small-1b', 'pairs': pairs(50)})[1]['id']
+        self.assertEqual('done', self.wait(second, 'done', 'failed')['status'])
+
     def test_refused(self):
         self.open()
         for data, code in (({'base': 'own-code', 'pairs': pairs(50)}, 'base'), ({'base': '../bases/small-1b', 'pairs': pairs(50)}, 'base'),

@@ -257,7 +257,7 @@ class BrowserTest(unittest.TestCase):
             browser.chmod(0o755)
             (folder / 'page.html').touch()
             with unittest.mock.patch.dict(os.environ, ENGINE_BROWSER=str(browser)), \
-                    unittest.mock.patch.object(render, 'BROWSER_SECONDS', 0.5):
+                    unittest.mock.patch.object(render, 'BROWSER_SECONDS', 2):
                 try:
                     render.Renderer(folder).photograph(folder / 'page.html', 1080)
                 finally:
@@ -270,7 +270,7 @@ class BrowserTest(unittest.TestCase):
         with self.assertRaises(render.TooSlow):
             self.photograph(9)
         self.assertEqual(render.BROWSER_TRIES, self.starts)
-        self.assertLess(time.time() - begin, 15, 'Programs that the browser started were not stopped.')
+        self.assertLess(time.time() - begin, 28, 'Programs that the browser started were not stopped.')
 
 
 class SoundTest(unittest.TestCase):

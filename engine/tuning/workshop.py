@@ -154,10 +154,17 @@ class Workshop:
         (path / 'job.json').unlink(missing_ok=True)
         if error:
             shutil.rmtree(path / 'model', ignore_errors=True)
+        outcome = {'status': 'failed' if error else 'done', 'progress': run['progress'] if error else 100,
+                   'error': ERRORS.get(error, ERRORS['training']) if error else '', 'report': report}
+        # Written before anybody hears of it: a restart in between would take a finished model for an interrupted one.
+        try:
+            self.save(runid, outcome)
+        except OSError:
+            # A failure needs no note on the disk, a restart finds out by itself. A finished model without one would be lost.
+            if not error:
+                raise
         with self.lock:
-            run.update(status='failed' if error else 'done', progress=run['progress'] if error else 100,
-                       error=ERRORS.get(error, ERRORS['training']) if error else '', report=report)
-        self.save(runid, run)
+            run.update(outcome)
 
     def work(self):
         while True:
