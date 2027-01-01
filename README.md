@@ -50,7 +50,7 @@ The engine can also train a small model with checked examples. **The project has
 
 ## Tasks
 
-The engine helps with exam questions, feedback, rubrics and hints on drafts. It supports role play, language practice, course plans, concept
+The engine helps with exam questions, feedback, rubrics and hints on drafts, and puts the short notes of a teacher into sentences. It supports role play, language practice, course plans, concept
 maps, study sheets and translation. It also plans and makes short videos, and gives overviews of discussions and comments.
 
 ## Where to run it
@@ -63,7 +63,7 @@ maps, study sheets and translation. It also plans and makes short videos, and gi
 
 ## Evidence
 
-Version 0.1.2 passes 149 unit tests on Python 3.9 and 3.13. One of them makes a real video. Version 0.1.1 also made a video of 42 seconds
+Version 0.2.0 passes 159 unit tests on Python 3.9 and 3.13. One of them makes a real video. Version 0.1.1 also made a video of 42 seconds
 from a course page, with Moodle 5.3, the model `qwen2.5:7b` and a real voice.
 
 Not tested: training with a real model, and most tasks with a real model. Try the engine with your own model and material first. The

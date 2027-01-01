@@ -31,6 +31,7 @@ from .sort_pages import SortPages
 from .suggest_points import SuggestPoints
 from .talk import CoachEntry, PlayRole
 from .translate import TranslateTexts
+from .word_notes import WordNotes
 from .write_questions import WriteQuestions
 
 MAX_ANSWER = 400000
@@ -40,7 +41,7 @@ TASKS = {task.name: task for task in (
     LanguageFeedback(), ReadSyllabus(), PlanSections(), PlanActivities(), DrawMap(), GroupTexts(), FindContradictions(),
     DraftReply(), WriteSheet(), WritePage(), GiveHints(), TranslateTexts(), ExplainAnswer(), BriefClass(),
     SummarizeDiscussion(), WriteAltText(), FindThemes(), ReadPage(), SortPages(),
-    SuggestPoints())}
+    SuggestPoints(), WordNotes())}
 
 
 class Broken(Exception):

@@ -30,7 +30,7 @@ Any program can use the engine over HTTP. It needs no Moodle: the requests hold 
 ```json
 {
   "name": "privateai-engine",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "interface": 1,
   "tasks": [{"name": "demo", "version": 1, "steps": 2, "images": 3}, {"name": "write_questions", "version": 1, "steps": 4, "images": 0}],
   "video": {"available": true, "renderers": ["slides", "clips"]},
@@ -232,6 +232,30 @@ European Union among them, systems that assess learners are subject to special r
 | `quote` | A passage that is really in the work, or empty |
 | `level` | With `rubric`: number of the suggested level, from 1. It is 0 when there is no suggestion |
 | `points` | With `guide`: suggested points, or `null` when there is no suggestion |
+
+## The task word_notes
+
+Puts the short notes of a teacher into whole sentences for the learner. **The teacher judges, the model only finds the words.** The task does
+not take the work of the learner, because a model that sees it begins to judge it. Show each sentence beside its note, and let the teacher
+confirm before anybody else reads it.
+
+```json
+{"input": {"notes": "good method, wrong unit, no source for claim 2", "title": "Density of a liquid", "criterion": "", "language": "en"}}
+```
+
+| Input | |
+| --- | --- |
+| `notes` | At most 4,000 characters. Each line, sentence or part between commas counts as one note, up to 30 |
+| `title`, `criterion` | What the work is about, only to understand the notes. Can be empty |
+| `language` | Code of the language to write in. Without it the sentences are in the language of the notes, which small models do not always follow |
+
+| Result | |
+| --- | --- |
+| `sentences` | Objects in the order of the notes: `note` as the teacher wrote it, `text` for the learner, and `check` |
+| `missing` | Notes without a sentence |
+
+`check` is true when the sentence may say more or something else than its note: a second question to the model says so, or a figure was added or
+lost. It marks some good sentences and misses some bad ones. What small models do is measured in the [test plan](TEST_PLAN.md#figures).
 
 ## The task draft_grading_form
 
